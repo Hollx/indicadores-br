@@ -26,27 +26,108 @@ export type Caso = {
   fase?: string;
 };
 
+/** Tipo de ganho que um resultado mostra; vira um selo ao lado do item. */
+export type Ganho = "custo" | "velocidade" | "qualidade" | "escala";
+
+export type ItemResultado = {
+  texto: string;
+  /** Caso em detalhe que comprova o item. */
+  caso?: string;
+  ganho?: Ganho;
+};
+
 export type Cargo = {
-  empresa: string;
   cargo: string;
   periodo: string;
-  resumo: string;
+  itens: ItemResultado[];
+  ferramentas?: string;
 };
 
 export const CARGOS: Cargo[] = [
   {
-    empresa: "Visto Tecnologia",
     cargo: "Engenheiro de Dados",
     periodo: "jan/2025 – hoje",
-    resumo:
-      "Pipelines ETL/ELT, Data Warehouse no BigQuery, governança de dados, APIs e ferramentas internas para as áreas de negócio.",
+    itens: [
+      {
+        ganho: "custo",
+        texto:
+          "Reduzi o custo de uma view de relatório de 79,86 GB para 0,207 GB por consulta, materializando a regra numa tabela gold com carga diária.",
+        caso: "materializacao",
+      },
+      {
+        ganho: "custo",
+        texto:
+          "Modelei camadas silver sobre CDC com cerca de 100 milhões de linhas, particionadas e clusterizadas: ~1,4 TB lidos por mês, contra 60 a 90 TB da alternativa em view.",
+        caso: "cdc-silver",
+      },
+      {
+        ganho: "qualidade",
+        texto:
+          "Migrei relatórios legados de SQL Server e Tableau para BigQuery e Looker Studio com reconciliação linha a linha: 0 processo faltando e 99,97% das linhas idênticas.",
+        caso: "migracao",
+      },
+      {
+        ganho: "qualidade",
+        texto:
+          "Acabei com a perda silenciosa de aprovações na ingestão de um DAM multi-cliente: 146.536 arquivos iguais à origem e aprovações novas visíveis em até uma hora.",
+        caso: "dam",
+      },
+      {
+        ganho: "qualidade",
+        texto: "Recuperei 1.546 de 1.547 processos que sumiam de um relatório por causa de um JOIN quebrado.",
+        caso: "join",
+      },
+      {
+        ganho: "qualidade",
+        texto:
+          "Corrigi a perda de acentuação na ingestão pelo NiFi sem deixar o relatório sem dados: diferenças com o legado caíram de 319 para 39.",
+        caso: "acentos",
+      },
+      {
+        ganho: "velocidade",
+        texto:
+          "Coloquei em produção um assistente que responde perguntas sobre os dados em português: 6 domínios, 86 de 87 consultas corretas na suíte de avaliação.",
+        caso: "assistente",
+      },
+      {
+        ganho: "escala",
+        texto:
+          "Automatizei a ingestão de clientes novos no Apache NiFi a partir de YAML, com cargas conferidas contra a origem (935.345 linhas).",
+        caso: "onboarding",
+      },
+      {
+        ganho: "escala",
+        texto: "Criei 247 papéis e 22.991 vínculos de acesso de uma vez, com prova antes da carga.",
+        caso: "permissoes",
+      },
+      {
+        ganho: "velocidade",
+        texto:
+          "Montei CI/CD para views do BigQuery no GitLab CI, com dry-run, checagem de schema e rollback automático, em menos de 1 minuto por job.",
+        caso: "ci-views",
+      },
+      {
+        texto:
+          "Governança e catálogo de dados com OpenMetadata; camadas analíticas em Looker/LookML e Tableau.",
+      },
+    ],
+    ferramentas:
+      "Python · SQL · Apache NiFi · BigQuery · Datastream (CDC) · MySQL · SQL Server · PostgreSQL · Dataflow · Pub/Sub · Cloud Functions · OpenMetadata · Looker · GitLab CI · Docker",
   },
   {
-    empresa: "Visto Tecnologia",
     cargo: "Analista de Service Desk",
     periodo: "2022 – dez/2024",
-    resumo:
-      "Suporte técnico pelo Jira Service Management, automação de processos internos e consolidação de dados de inventário para relatórios gerenciais. De agosto a dezembro de 2024, período de experiência como Engenheiro de Dados, concluído com a efetivação no cargo em janeiro de 2025.",
+    itens: [
+      {
+        ganho: "velocidade",
+        texto:
+          "Pipeline diário de inventário, da API do GLPI ao painel no Looker Studio, que acabou com a extração manual.",
+        caso: "glpi",
+      },
+      {
+        texto: "Automação de processos internos e suporte às áreas pelo Jira Service Management.",
+      },
+    ],
   },
 ];
 
@@ -57,34 +138,49 @@ export const FORMACAO = [
 
 export const CASOS: Caso[] = [
   {
-    id: "assistente",
-    titulo: "Assistente de dados em linguagem natural, em produção",
+    id: "materializacao",
+    titulo: "Uma view de 80 GB por consulta virou uma tabela de 0,2 GB",
     problema:
-      "Responder em português a perguntas sobre os dados da empresa, consultando o Data Warehouse, sem que o modelo de IA invente números.",
+      "A view nova de um relatório lia direto as tabelas brutas de CDC do sistema de processos. Cada consulta custava cerca de 80 GB, umas 380 vezes a versão legada, e o painel de BI faria várias consultas por página aberta.",
     feito: [
-      "Assistente text-to-SQL em FastAPI e Docker com provedor de LLM trocável, hoje com 6 domínios de dados em produção.",
-      "Princípio do desenho: o LLM nunca é a fonte de um dado. Validação, permissões e números saem do código.",
-      "Validador que aceita só SELECT em tabelas autorizadas, com teto de bytes por domínio.",
-      "Suíte de avaliação com 87 casos de SQL e 36 de roteamento entre domínios, rodando em segundos.",
-      "Em andamento: um analista autônomo (planeja, consulta, lê e decide o próximo passo), avaliado com investigações de resposta conhecida tiradas de chamados reais, com critérios determinísticos e sem LLM como juiz.",
+      "Medi quantos bytes cada tabela de origem custava por consulta antes de mudar o desenho.",
+      "Levei a regra para uma tabela gold com carga diária por scheduled query e deixei a view como um SELECT * sobre ela.",
+      "Comparei o custo estimado no dry-run com o cobrado de verdade: a carga estimada em 77,8 GB era cobrada entre 1,9 e 3,0 GB, em 4,5 a 7 segundos.",
     ],
     resultado:
-      "86 de 87 casos de SQL e 36 de 36 de roteamento corretos. Bugs encontrados pela suíte levaram o acerto de 88% para 98%, e o prompt ficou 14% mais barato por rodada.",
-    ferramentas: ["LLM", "FastAPI", "Docker", "BigQuery", "Python"],
+      "A consulta na view caiu de 79,86 GB para 0,207 GB, o mesmo tamanho da legada, e o cache voltou a funcionar. A qualidade ficou intacta: 0 processo faltando e 99,97% das linhas idênticas ao legado.",
+    ferramentas: ["BigQuery", "Scheduled queries", "INFORMATION_SCHEMA", "Looker Studio", "SQL"],
+    noFarol: { href: "#/qualidade", texto: "Custo e frescor acompanhados, como no Farol" },
+  },
+  {
+    id: "cdc-silver",
+    titulo: "Camada silver sobre CDC com 100 milhões de linhas, escolhida pelo custo medido",
+    problema:
+      "As fontes de variáveis de um sistema de processos somavam cerca de 100 milhões de linhas e 40 GB, vindas de CDC e clusterizadas só pelo id. Toda leitura varria as tabelas inteiras.",
+    feito: [
+      "Três tabelas silver particionadas por data e clusterizadas pelo id do processo, com chaves declaradas.",
+      "Uma lista de exclusão tirou o ruído técnico do motor de processos: cerca de 40% das linhas, que nenhum relatório usa.",
+      "Recarga diária por scheduled query e auditoria de 30 dias de leituras das fontes.",
+    ],
+    resultado:
+      "Primeira carga de 46,3 GB, igual ao dry-run, e ~1,4 TB lidos por mês (~US$ 9 sob demanda), contra 60 a 90 TB por mês de uma view lida a cada 20 minutos. Contagens conferidas com a origem: 161.609 processos, 8.908.812 atividades e 65.821.501 variáveis.",
+    ferramentas: ["BigQuery", "Datastream (CDC)", "Particionamento", "Clustering", "SQL"],
+    noFarol: { href: "#/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
   },
   {
     id: "migracao",
     titulo: "Migração de relatórios legados para o BigQuery, provando que nada mudou",
     problema:
-      "Relatórios de clientes enterprise viviam em procedures de SQL Server e Tableau e precisavam ir para o BigQuery e o Looker Studio sem mudar nenhum resultado.",
+      "Relatórios de clientes enterprise viviam em procedures de SQL Server e MySQL e no Tableau, e precisavam ir para o BigQuery e o Looker Studio sem mudar nenhum resultado.",
     feito: [
-      "Reescrevi as procedures como views e tabelas nas camadas Silver e Gold do BigQuery.",
+      "Reescrevi as procedures como views e tabelas nas camadas silver e gold do BigQuery.",
       "Criei uma metodologia de validação: diff por chave antes do diff por linha, EXCEPT DISTINCT nos dois sentidos, e a regra de que total agregado bater não prova fidelidade.",
-      "Validei completude, frescor e granularidade, com reconciliação linha a linha entre o legado e a versão nova.",
+      "Numa das migrações, a query refatorada provou igualdade total (794.879 × 794.879 linhas) com 16% menos tempo de slot numa amostra, e a comparação mostrou que era a réplica do legado que tinha perdido linhas.",
+      "Escolhi tabela ou view pelo custo medido: uma view consultada pelo painel custaria 210 a 350 GB por abertura, contra 13,7 a 17,6 GB por dia da tabela.",
     ],
     resultado:
-      "Migrações com 0 processo faltando e 99,97% das linhas idênticas ao legado. Ao corrigir uma regressão, a nova regra reproduziu o legado em 99,963% dos casos, contra 99,70% da versão anterior, consumindo 35 GB em vez de 55,4 GB por execução.",
-    ferramentas: ["SQL Server", "BigQuery", "SQL", "Looker Studio", "Arquitetura Medallion"],
+      "0 processo faltando e 99,97% das linhas idênticas ao legado. Em relatórios menores, 0 diferença (1.084 × 1.084 e 335 × 335 linhas). Numa correção de regra, a concordância com o legado subiu de 99,70% para 99,963%, já em produção.",
+    ferramentas: ["SQL Server", "MySQL", "BigQuery", "SQL", "Looker Studio", "Arquitetura Medallion"],
     noFarol: { href: "#/qualidade", texto: "Validação automática de dados, como nos testes do Farol" },
   },
   {
@@ -93,14 +189,57 @@ export const CASOS: Caso[] = [
     problema:
       "A carga incremental de um sistema de gestão de arquivos (DAM) perdia aprovações: o campo de data usado no filtro não mudava quando um arquivo era aprovado.",
     feito: [
-      "Auditei 29 clientes comparando origem e destino por contagem e por assinatura MD5 dos identificadores.",
-      "Medi o custo de ler direto do banco de origem (PostgreSQL) com EXPLAIN ANALYZE antes de decidir.",
-      "Troquei a leitura pelo índice de busca por carga completa inicial e incremental direto do banco, com MERGE em lote no BigQuery.",
+      "Auditei 29 clientes comparando origem e destino por contagem e por assinatura MD5 dos identificadores, em cerca de 15 minutos e menos de 0,1 GB lido por cliente.",
+      "Medi o custo de ler direto do banco de origem (PostgreSQL) com EXPLAIN ANALYZE: 1,84 s na carga completa e 0,15 s na incremental de 3 horas.",
+      "Troquei a leitura pelo índice de busca por carga completa e incremental direto do banco, com MERGE em lote no BigQuery, e levei o desenho ao maior cliente.",
     ],
     resultado:
-      "146.536 arquivos iguais à origem, sem nenhum faltando e sem campo divergente. A prova do MERGE teve 0 divergência.",
+      "146.536 arquivos iguais à origem, sem nenhum faltando. No maior cliente, 792.508 linhas carregadas sem falha e, quatro dias depois, só 1 arquivo divergindo em 35 colunas. Aprovações novas passaram a aparecer em até uma hora.",
     ferramentas: ["PostgreSQL", "Apache NiFi", "BigQuery", "SQL"],
     noFarol: { href: "#/qualidade", texto: "Frescor e conferência de dados, como no Farol" },
+  },
+  {
+    id: "join",
+    titulo: "Relatório que mostrava 3% dos processos, corrigido com uma linha",
+    problema:
+      "Um relatório mostrava 57 processos quando a origem tinha mais de 1.400. Ninguém sabia desde quando: pelo menos desde 2024.",
+    feito: [
+      "Montei o funil da origem até o relatório, etapa por etapa, para achar onde as linhas sumiam.",
+      "Achei a causa: um INNER JOIN pelo nome de uma atividade que tinha sido renomeada derrubava a instância principal.",
+      "Corrigi com uma regra de normalização a mais, depois de um backup exato da definição em produção.",
+    ],
+    resultado:
+      "Dos 1.547 processos da origem, só 51 sobreviviam ao JOIN. Depois da correção, 1.546 de 1.547 voltaram.",
+    ferramentas: ["BigQuery", "SQL"],
+  },
+  {
+    id: "acentos",
+    titulo: "Acentos perdidos na ingestão, corrigidos sem tirar o relatório do ar",
+    problema:
+      "Um passo de conversão na ingestão pelo NiFi guardava só caracteres ASCII: todo texto com acento perdia letras.",
+    feito: [
+      "Testei a correção em modo só leitura antes de aplicar: 63 registros mudavam, todos só pela volta do acento.",
+      "Corrigi os dois processadores pela REST API do NiFi, com backup antes.",
+      "Recarreguei tudo numa tabela lateral e troquei só o texto com MERGE, para os relatórios não ficarem cerca de 3 horas sem dado.",
+    ],
+    resultado:
+      "936.159 linhas recarregadas em 2h34 e 22.940 corrigidas. As diferenças com o legado caíram de 319 para 39, todas explicadas, e o relatório foi aprovado e liberado.",
+    ferramentas: ["Apache NiFi", "Groovy", "REST API", "BigQuery", "SQL"],
+  },
+  {
+    id: "assistente",
+    titulo: "Assistente de dados em linguagem natural, em produção",
+    problema:
+      "Responder em português a perguntas sobre os dados da empresa, consultando o Data Warehouse, sem que o modelo de IA invente números.",
+    feito: [
+      "Assistente text-to-SQL em FastAPI e Docker com provedor de LLM trocável, hoje com 6 domínios de dados em produção.",
+      "Princípio do desenho: o LLM nunca é a fonte de um dado. Validação, permissões e números saem do código.",
+      "Validador que aceita só SELECT em tabelas autorizadas, com teto de bytes por domínio: uma pergunta típica é cobrada entre 0,02 e 1,01 GB.",
+      "Suíte de avaliação com 87 casos de SQL e 36 de roteamento entre domínios, rodando em segundos.",
+    ],
+    resultado:
+      "86 de 87 casos de SQL e 36 de 36 de roteamento corretos. Bugs encontrados pela suíte levaram o acerto de 88% para 98%, e o prompt ficou 14% mais barato por rodada.",
+    ferramentas: ["LLM", "FastAPI", "Docker", "BigQuery", "Python"],
   },
   {
     id: "onboarding",
@@ -122,10 +261,11 @@ export const CASOS: Caso[] = [
       "Criar papéis e vínculos de acesso para um cliente inteiro direto no banco operacional, sem errar.",
     feito: [
       "Mapeei o modelo de papéis e grupos e escrevi um gerador de SQL.",
-      "Testei em um modelo antes da carga completa e incluí uma etapa de verificação.",
+      "Testei em um modelo antes da carga completa: a prova bateu exatamente com o previsto (196 vínculos).",
       "Medi antes de carregar: 73% dos vínculos seriam de usuários desativados, e eles ficaram de fora.",
+      "Uma trava de verificação desfez a primeira tentativa ao detectar acesso cruzado em 2 papéis.",
     ],
-    resultado: "247 papéis e 22.991 vínculos criados de uma vez, com verificação.",
+    resultado: "247 papéis e 22.991 vínculos criados de uma vez para 351 usuários, com verificação.",
     ferramentas: ["SQL", "Python"],
   },
   {
@@ -139,31 +279,12 @@ export const CASOS: Caso[] = [
       "Backup de cada definição por 90 dias, restauração automática se a conferência falha e publicação na ordem bronze, silver e gold.",
     ],
     resultado:
-      "Nos testes, a pipeline validou e publicou views de verdade, com as travas e o rollback funcionando.",
+      "Nos testes, a pipeline validou e publicou views de verdade, incluindo a de uma migração real, com as travas e o rollback funcionando e menos de 1 minuto por job.",
     ferramentas: ["GitLab CI", "BigQuery", "Workload Identity Federation"],
     noFarol: {
       href: "https://github.com/Hollx/indicadores-br/actions",
       texto: "O próprio Farol tem CI/CD: testes e deploy automático a cada mudança",
     },
-  },
-  {
-    id: "governanca",
-    titulo: "Governança, linhagem e catálogo de metadados",
-    problema: "Saber quais dados existem, de onde vêm e o que cada campo significa.",
-    feito: ["Implementei governança, linhagem e catalogação de metadados com OpenMetadata."],
-    resultado: "Metadados e linhagem rastreáveis para os times.",
-    ferramentas: ["OpenMetadata"],
-    noFarol: { href: "#/catalogo", texto: "Catálogo e linhagem, como no Farol" },
-  },
-  {
-    id: "relatorios",
-    titulo: "Relatórios em Excel gerados por uma API",
-    problema: "Gerar relatórios em Excel a partir de consultas ao Data Warehouse de forma repetível.",
-    feito: [
-      "API REST em FastAPI que executa consultas BigQuery definidas em YAML e gera relatórios Excel (pandas, openpyxl), com endpoints de geração e download.",
-    ],
-    resultado: "Relatórios gerados sob demanda a partir de consultas definidas em YAML.",
-    ferramentas: ["FastAPI", "Python", "pandas", "BigQuery"],
   },
   {
     id: "glpi",
@@ -176,23 +297,10 @@ export const CASOS: Caso[] = [
       "Busca todos os computadores em páginas e, para cada um, consulta em paralelo processador, memória, armazenamento e observações.",
       "Traduz os códigos de tipo, status, grupo e localização em nomes, com cache de 6 horas para não repetir consultas.",
       "Tenta de novo sozinho quando o servidor falha e diminui o tamanho da página quando a resposta vem grande demais.",
-      "Grava o resultado de uma vez numa planilha do Google Sheets com 13 colunas, numa execução agendada todos os dias.",
-      "A planilha alimentava um painel no Looker Studio, onde ficava a visualização final do inventário.",
+      "Grava o resultado de uma vez numa planilha do Google Sheets com 13 colunas, numa execução agendada todos os dias, que alimenta um painel no Looker Studio.",
     ],
     resultado:
       "Um pipeline de ponta a ponta, da API ao painel: o inventário chegava atualizado todo dia no Looker Studio, sem extração manual.",
     ferramentas: ["Google Apps Script", "JavaScript", "API REST", "GLPI", "Google Sheets", "Looker Studio"],
-  },
-  {
-    id: "conhecimento",
-    titulo: "Base de conhecimento de engenharia de dados como código",
-    problema: "Não perder decisões, erros já resolvidos e padrões de trabalho entre um projeto e outro.",
-    feito: [
-      "Cofre de notas versionado com decisões de arquitetura, registro de erros, padrões e playbooks.",
-      "Validador em Python rodando antes de cada commit para conferir estrutura, identificadores e links.",
-    ],
-    resultado:
-      "Um lugar único com as decisões, os erros resolvidos e os padrões, conferido automaticamente a cada mudança.",
-    ferramentas: ["Python", "Git", "Markdown"],
   },
 ];
