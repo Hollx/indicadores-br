@@ -8,7 +8,7 @@ export const AUTOR = {
   nome: "Diego Obara",
   cargo: "Engenheiro de Dados",
   frase:
-    "Construo e mantenho pipelines de dados com Python, SQL e Apache NiFi, um Data Warehouse em arquitetura Medallion no BigQuery, governança com OpenMetadata e camadas analíticas em Looker e Tableau.",
+    "Construo e mantenho pipelines ETL/ELT no Google Cloud com Python, SQL e Apache NiFi, integrando MySQL, SQL Server e APIs a um Data Warehouse em arquitetura Medallion no BigQuery, com particionamento, clustering e processamento batch e streaming (Dataflow e Pub/Sub). Cuido de governança com OpenMetadata e de camadas analíticas em Looker e Tableau. Aqui no Farol, o mesmo trabalho roda com Airflow, dbt, PySpark, Terraform e CI/CD.",
   linkedin: "https://www.linkedin.com/in/diego-obara-8988181a6",
   github: "https://github.com/Hollx",
 };
