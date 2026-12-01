@@ -1421,53 +1421,144 @@ p {
   margin-top: 0;
   text-decoration: none;
 }
-.trajetoria {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.cv {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
 }
-.trajetoria li {
-  display: grid;
-  grid-template-columns: 130px minmax(0, 1fr);
-  gap: 16px;
-  padding: 14px 18px;
+.cv-cargo {
+  padding: 18px 20px;
   border-bottom: 1px solid var(--rule);
 }
-.trajetoria li:last-child {
+.cv-cargo:last-child {
   border-bottom: none;
 }
-.trajetoria-periodo {
+.cv-cargo-topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.cv-cargo-topo h3 {
+  font-size: 16px;
+}
+.cv-periodo {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.trajetoria-empresa {
-  color: var(--muted);
+.cv-itens {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.trajetoria p {
-  margin-top: 4px;
+.cv-itens li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 16px;
+  padding-left: 14px;
+  position: relative;
+}
+.cv-itens li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.cv-ganho {
+  margin: 0 8px 0 0;
+  vertical-align: 1px;
+}
+.cv-ganho-custo {
+  background: var(--pill-positive-bg);
+  color: var(--pill-positive-ink);
+}
+.cv-ganho-velocidade {
+  background: var(--pill-info-bg);
+  color: var(--pill-info-ink);
+}
+.cv-ganho-qualidade {
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
+}
+.cv-ganho-escala {
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+}
+.cv-ver {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cv-ver:hover {
+  text-decoration: underline;
+}
+.cv-ferramentas {
+  margin-top: 14px;
   color: var(--muted);
+  font-size: var(--fs-small);
 }
 .casos {
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
 }
 .caso {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: var(--gap);
-  padding: 20px;
+  padding: 16px 20px;
   border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 16px;
 }
 .caso:last-child {
   border-bottom: none;
 }
 .caso h3 {
-  font-size: 16px;
+  font-size: 15px;
+}
+.caso-botao {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.caso-botao:hover span:first-child {
+  color: var(--accent);
+}
+.caso-seta {
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+}
+.caso-resultado-curto {
+  margin-top: 4px;
+  color: var(--muted);
+}
+.caso-corpo {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--rule);
 }
 .caso-problema {
-  margin-top: 8px;
+  margin: 0 0 12px;
   color: var(--muted);
 }
 .caso-problema strong {
@@ -1520,11 +1611,7 @@ p {
   .quem-fez-links {
     grid-column: 1 / -1;
   }
-  .caso {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-  .trajetoria li {
+  .cv-itens li {
     grid-template-columns: 1fr;
     gap: 2px;
   }
@@ -1590,5 +1677,16 @@ p {
 @media (max-width: 640px) {
   .quem-fez-sep {
     display: none;
+  }
+}
+
+.caso-corpo .caso-ferramentas {
+  flex-direction: row;
+  padding-left: 0;
+  margin-top: 12px;
+}
+@media (max-width: 860px) {
+  .cv-ver {
+    justify-self: start;
   }
 }
