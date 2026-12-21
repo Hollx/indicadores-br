@@ -135,7 +135,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.title = `${PAGINAS[pagina].titulo} · Farol`;
+    document.title =
+      pagina === "inicio" ? "Diego Obara · Engenheiro de Dados" : `${PAGINAS[pagina].titulo} · Diego Obara`;
   }, [pagina]);
 
   const atual = PAGINAS[pagina];

@@ -124,7 +124,7 @@ function Hoje() {
         valor={
           <>
             {formatarNumero(juro)}
-            <small>pontos</small>
+            <small>p.p.</small>
           </>
         }
         detalhe="Selic menos a inflação de 12 meses"
