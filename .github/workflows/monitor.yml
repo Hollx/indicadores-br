@@ -1,0 +1,35 @@
+name: monitor
+
+# Verifica de fora se o site está no ar e se o pipeline segue rodando.
+# Se falhar, o GitHub manda e-mail de "workflow failed".
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: monitor
+  cancel-in-progress: false
+
+jobs:
+  saude:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Site e API respondendo, artefatos do dbt recentes
+        env:
+          URL: https://diegoobara.com.br
+          LIMITE_HORAS: "30"
+        run: |
+          tentar() { curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 20 "$1"; }
+          tentar "$URL/" > /dev/null
+          resp=$(tentar "$URL/api/saude")
+          echo "$resp"
+          status=$(jq -r .status <<<"$resp")
+          gerado=$(jq -r .manifest_gerado_em <<<"$resp")
+          [ "$status" = "ok" ] || { echo "::error::status=$status"; exit 1; }
+          idade=$(( ( $(date -u +%s) - $(date -u -d "$gerado" +%s) ) / 3600 ))
+          echo "manifest gerado há ${idade}h"
+          [ "$idade" -le "$LIMITE_HORAS" ] || { echo "::error::pipeline parado: último dbt há ${idade}h"; exit 1; }
