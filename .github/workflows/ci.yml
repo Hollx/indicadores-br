@@ -92,8 +92,10 @@ jobs:
       - run: pip install "dbt-core==1.12.6" "dbt-bigquery==1.9.2"
       - run: dbt parse --project-dir dbt --profiles-dir dbt
 
-  # CD: com tudo verde num push na main, atualiza a VPS. A chave de deploy só executa
-  # scripts/deploy-ci.sh (comando forçado no authorized_keys); o SHA vai como argumento.
+  # CD: com tudo verde num push na main, atualiza o servidor (sem IP público). O SSH passa pelo
+  # túnel da Cloudflare (deploy.diegoobara.com.br) e pelo Cloudflare Access, que só aceita o service
+  # token do CI. A chave de deploy só executa o deploy-ci.sh do servidor (comando forçado no
+  # authorized_keys, aceita só conexões do túnel local); o SHA vai como argumento.
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [python, spark, farol-api, farol-web, shell, terraform, dbt]
@@ -102,9 +104,14 @@ jobs:
       name: producao
       url: https://diegoobara.com.br
     concurrency:
-      group: deploy-vps
+      group: deploy-producao
       cancel-in-progress: false
     steps:
+      - name: cloudflared
+        run: |
+          curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /usr/local/bin/cloudflared
+          cloudflared --version
       - name: Chave de deploy
         env:
           CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
@@ -113,9 +120,14 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$CHAVE" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
-      - name: Deploy na VPS
+      - name: Deploy no servidor
         env:
           DESTINO: ${{ secrets.DEPLOY_HOST }}
-        run: ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes "$DESTINO" "$GITHUB_SHA"
+          TUNNEL_SERVICE_TOKEN_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          TUNNEL_SERVICE_TOKEN_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: >-
+          ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes
+          -o ProxyCommand="cloudflared access ssh --hostname %h"
+          "$DESTINO" "$GITHUB_SHA"
       - name: Farol respondendo pela internet
         run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://diegoobara.com.br/api/saude
