@@ -99,50 +99,77 @@ function Lista({ filtro }: { filtro: string | null }) {
   );
 }
 
-function DetalheCaso({ caso }: { caso: Caso }) {
+function DetalheCaso({ caso, filtro }: { caso: Caso; filtro: string | null }) {
   const n = numeroDe(caso.id);
   const medida = DESTAQUE.get(caso.id)?.medida;
   const externo = caso.noFarol?.href.startsWith("http");
-  const subtitulo = "mt-9 mb-2 text-xl font-semibold tracking-tight";
+  const casosDoFiltro = FILTROS.find((f) => f.chave === filtro)?.casos;
+  const fila = [...PRINCIPAIS, ...OUTROS].filter((id) => !casosDoFiltro || casosDoFiltro.includes(id));
+  const proximo = fila[(fila.indexOf(caso.id) + 1) % fila.length];
+  const subtitulo = "mb-2 text-2xl font-semibold tracking-tight";
   return (
-    <article className="max-w-[760px] text-[17px] leading-relaxed">
-      <h1 className="text-3xl leading-[1.12] font-semibold tracking-tight text-balance md:text-4xl">
+    <article className="@container text-[17px] leading-relaxed">
+      <h1 className="max-w-[26ch] text-2xl leading-[1.15] font-semibold tracking-tight text-balance md:text-4xl">
         {caso.titulo}
       </h1>
-      <p className="mt-7 text-5xl leading-none font-semibold tracking-tight text-primary md:text-7xl">
+      {/* O número ocupa a largura da página; textos mais longos diminuem para caber em uma linha. */}
+      <p
+        className="mt-8 -ml-[0.04em] leading-[0.95] font-semibold tracking-[-0.045em] whitespace-nowrap text-primary"
+        style={{ fontSize: `min(13rem, ${(100 / (n.numero.length * 0.56)).toFixed(1)}cqw)` }}
+      >
         {n.numero}
       </p>
-      <p className="mt-2 text-lg">{n.unidade}</p>
-      {medida && (
-        <div className="mt-8">
-          <DesenhoDaMedida medida={medida} />
+      <p className="mt-4 text-xl md:text-2xl">{n.unidade}</p>
+      <div className="mt-12 grid gap-x-16 gap-y-10 lg:grid-cols-2">
+        <div className="flex flex-col gap-9">
+          <section>
+            <h2 className={subtitulo}>O desafio</h2>
+            <p>{caso.problema}</p>
+          </section>
+          <section>
+            <h2 className={subtitulo}>O que eu fiz</h2>
+            <ul className="flex list-disc flex-col gap-2 pl-5">
+              {caso.feito.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </section>
         </div>
-      )}
-      <h2 className={subtitulo}>O desafio</h2>
-      <p>{caso.problema}</p>
-      <h2 className={subtitulo}>O que eu fiz</h2>
-      <ul className="flex list-disc flex-col gap-2 pl-5">
-        {caso.feito.map((f) => (
-          <li key={f}>{f}</li>
-        ))}
-      </ul>
-      <h2 className={subtitulo}>Resultado</h2>
-      <p className="rounded-lg bg-ground px-5 py-4">{caso.resultado}</p>
-      <p className="mt-5 text-muted-foreground">{caso.ferramentas.join(", ")}</p>
-      {caso.noFarol && (
+        <div className="flex flex-col gap-9">
+          {medida && <DesenhoDaMedida medida={medida} />}
+          <section className="rounded-xl bg-ground p-6">
+            <h2 className={subtitulo}>Resultado</h2>
+            <p>{caso.resultado}</p>
+          </section>
+          <p className="text-muted-foreground">{caso.ferramentas.join(", ")}</p>
+          {caso.noFarol && (
+            <a
+              className="-mt-4 inline-flex items-center gap-1.5 font-medium text-primary"
+              href={caso.noFarol.href}
+              {...(externo ? { target: "_blank", rel: "noreferrer" } : {})}
+            >
+              {caso.noFarol.texto}
+              <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
+            </a>
+          )}
+        </div>
+      </div>
+      <p className="mt-12 text-base text-muted-foreground">
+        O código e os dados são da empresa. Aqui ficam o problema, a solução e o resultado, sem nomes de
+        clientes.
+      </p>
+      {proximo !== caso.id && (
         <a
-          className="mt-4 inline-flex items-center gap-1.5 font-medium text-primary"
-          href={caso.noFarol.href}
-          {...(externo ? { target: "_blank", rel: "noreferrer" } : {})}
+          href={linkDoProjeto(proximo, filtro)}
+          className="group mt-6 flex items-center justify-between gap-6 rounded-xl bg-noite p-6 text-2xl leading-tight font-semibold tracking-tight text-white no-underline md:p-9 md:text-4xl"
         >
-          {caso.noFarol.texto}
-          <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
+          <span>Próximo: {DESTAQUE.get(proximo)?.titulo ?? PORID.get(proximo)!.titulo}</span>
+          <ArrowRightIcon
+            className="size-8 shrink-0 text-luz transition-transform duration-300 group-hover:translate-x-1.5"
+            aria-hidden
+          />
         </a>
       )}
-      <p className="mt-10 text-base text-muted-foreground">
-        O código e os dados deste projeto são da empresa. Aqui ficam o problema, a solução e o resultado, sem
-        nomes de clientes.
-      </p>
     </article>
   );
 }
@@ -202,8 +229,13 @@ export default function Projetos() {
   }, [aberto]);
 
   return (
-    <div className="mx-auto max-w-[1040px] px-5 pt-10 pb-24 md:pt-14">
-      {aberto && (
+    <div
+      className={cn(
+        "mx-auto px-5 pb-24",
+        aberto === "farol" ? "max-w-[1360px] pt-6 lg:px-8" : "max-w-[1040px] pt-10 md:pt-14",
+      )}
+    >
+      {aberto && aberto !== "farol" && (
         <a
           href={linkDoProjeto(null, filtro)}
           className="mb-6 -ml-3 inline-flex h-11 items-center gap-2 rounded-md px-3 font-medium text-foreground no-underline hover:bg-ground"
@@ -225,7 +257,7 @@ export default function Projetos() {
         ) : aberto === "trajetoria" ? (
           <Trajetoria />
         ) : (
-          <DetalheCaso caso={PORID.get(aberto)!} />
+          <DetalheCaso caso={PORID.get(aberto)!} filtro={filtro} />
         )}
       </motion.div>
     </div>

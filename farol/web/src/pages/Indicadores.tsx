@@ -6,6 +6,7 @@ import { Explica, Termo } from "../glossario";
 import GraficoBarras from "../graficos/GraficoBarras";
 import GraficoLinhas from "../graficos/GraficoLinhas";
 import { data, formatarNumero, rotuloMes } from "../graficos/escalas";
+import { GraficosPrincipais } from "../graficos/principais";
 import type { Expectativas, LinhaIndicadores } from "../tipos";
 
 function ultimo(linhas: LinhaIndicadores[], campo: keyof LinhaIndicadores) {
@@ -79,39 +80,7 @@ function SerieHistorica({ dados }: { dados: LinhaIndicadores[] }) {
         />
       </Cartoes>
 
-      <div className="grade-2">
-        <Painel
-          titulo="Os juros estão acima da inflação?"
-          descricao="Quando a linha da Selic fica acima da inflação, o dinheiro aplicado rende mais do que os preços sobem."
-        >
-          <GraficoLinhas
-            unidade="%"
-            series={[
-              {
-                nome: "Selic (% ao ano)",
-                cor: "var(--chart-1)",
-                pontos: dados.map((l) => ({ x: l.mes, y: l.selic_meta_media })),
-              },
-              {
-                nome: "Inflação em 12 meses (%)",
-                cor: "var(--chart-3)",
-                pontos: dados.map((l) => ({ x: l.mes, y: l.ipca_acumulado_12m })),
-              },
-            ]}
-          />
-        </Painel>
-        <Painel titulo="Quanto custa um dólar?" descricao="Média do mês da cotação de compra, em reais.">
-          <GraficoLinhas
-            series={[
-              {
-                nome: "Dólar (R$)",
-                cor: "var(--chart-1)",
-                pontos: dados.map((l) => ({ x: l.mes, y: l.dolar_compra_medio })),
-              },
-            ]}
-          />
-        </Painel>
-      </div>
+      <GraficosPrincipais dados={dados} />
       <Painel
         titulo="Os preços subiram quanto em cada mês?"
         descricao="O IPCA mede a inflação do consumidor; o IGP-M, usado em aluguéis, oscila mais porque inclui preços no atacado. Abaixo de zero, os preços caíram."

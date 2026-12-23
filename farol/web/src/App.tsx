@@ -147,19 +147,28 @@ function Topo({ pagina }: { pagina: Chave }) {
 
 /** Navegação entre as telas do Farol. */
 function BarraDoFarol({ pagina }: { pagina: Chave }) {
+  const classe = (ativa: boolean) =>
+    cn(
+      "shrink-0 rounded-md px-4 py-2 text-[15px] text-foreground/75 no-underline transition-colors hover:bg-accent hover:text-foreground",
+      ativa && "bg-background font-medium text-foreground hover:bg-background",
+    );
   return (
     <div className="bg-ground">
       <div className="mx-auto max-w-[1360px] px-1 lg:px-8">
         <nav aria-label="Telas do Farol" className="flex flex-wrap gap-1 px-1 py-2.5 lg:-ml-4 lg:px-0">
+          <a
+            href={linkDoProjeto("farol", null)}
+            aria-current={pagina === "projetos" ? "page" : undefined}
+            className={classe(pagina === "projetos")}
+          >
+            Visão geral
+          </a>
           {TELAS_DO_FAROL.map((c) => (
             <a
               key={c}
               href={`#/${c}`}
               aria-current={c === pagina ? "page" : undefined}
-              className={cn(
-                "shrink-0 rounded-md px-4 py-2 text-[15px] text-foreground/75 no-underline transition-colors hover:bg-accent hover:text-foreground",
-                c === pagina && "bg-background font-medium text-foreground hover:bg-background",
-              )}
+              className={classe(c === pagina)}
             >
               {PAGINAS[c].titulo}
             </a>
@@ -177,6 +186,7 @@ export default function App() {
   const pagina = antigo ? "projetos" : chaveDe(caminho);
   const { titulo, componente: Componente } = PAGINAS[pagina];
   const noFarol = "farol" in PAGINAS[pagina];
+  const visaoGeral = pagina === "projetos" && parametros.get("caso") === "farol";
 
   useEffect(() => {
     document.title = pagina === "inicio" ? "Diego Obara · Engenheiro de Dados" : `${titulo} · Diego Obara`;
@@ -187,7 +197,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-svh bg-background text-base">
         <Topo pagina={pagina} />
-        {noFarol && <BarraDoFarol pagina={pagina} />}
+        {(noFarol || visaoGeral) && <BarraDoFarol pagina={pagina} />}
         <main>
           {noFarol ? (
             <div className="mx-auto max-w-[1360px] px-5 pt-9 pb-24 lg:px-8">

@@ -1,13 +1,14 @@
+import { ArrowRightIcon } from "lucide-react";
 import { motion } from "motion/react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { useApi } from "./api";
 import { Indisponivel, Status, quando } from "./componentes";
 import { REPOSITORIO } from "./conteudo/autor";
 import { formatarNumero } from "./graficos/escalas";
-import type { Etapa, ExecucaoDbt, PainelEtapas, Resumo } from "./tipos";
+import { GraficosPrincipais } from "./graficos/principais";
+import type { Etapa, ExecucaoDbt, LinhaIndicadores, PainelEtapas, Resumo } from "./tipos";
 
 /** A pergunta que cada parada da rota responde, em linguagem simples. */
 const PERGUNTA_DA_ETAPA: Record<string, string> = {
@@ -76,11 +77,6 @@ function sinal(painel: PainelEtapas | null, execucao: ExecucaoDbt | null) {
   };
 }
 
-const TELAS = [
-  { href: "#/indicadores", titulo: "Ver os gráficos" },
-  { href: "#/execucoes", titulo: "Ver as execuções" },
-];
-
 /** O estado do pipeline em uma frase. Nulo enquanto carrega ou sem resposta da API. */
 export function useSinal() {
   const painel = useApi<PainelEtapas>("/etapas");
@@ -88,12 +84,62 @@ export function useSinal() {
   return sinal(painel.dados, execucao.dados);
 }
 
-/** O Farol como projeto em destaque: o estado do pipeline agora e como foi feito. */
+/** Cada tela do Farol com o que ela mostra agora. */
+function Telas() {
+  const etapas = useApi<PainelEtapas>("/etapas").dados?.execucao_airflow;
+  const testes = useApi<ExecucaoDbt>("/qualidade/execucao").dados?.testes;
+  const resumo = useApi<Resumo>("/governanca/resumo").dados;
+  const telas = [
+    {
+      href: "#/indicadores",
+      titulo: "Indicadores",
+      texto: "Juros, inflação, dólar e o acerto das previsões",
+    },
+    {
+      href: "#/execucoes",
+      titulo: "Execuções",
+      texto: etapas ? `A última foi ${quando(etapas.inicio)}` : "Quando o pipeline rodou e quanto levou",
+    },
+    {
+      href: "#/qualidade",
+      titulo: "Qualidade",
+      texto: testes ? `${testes.ok} de ${testes.total} testes passaram` : "Os testes de cada tabela",
+    },
+    {
+      href: "#/catalogo",
+      titulo: "Catálogo",
+      texto: resumo
+        ? `${resumo.recursos} tabelas e fontes, ${formatarNumero(resumo.pct_colunas_documentadas, 0)}% das colunas documentadas`
+        : "O que há em cada tabela",
+    },
+    { href: "#/linhagem", titulo: "Linhagem", texto: "O caminho do dado, da API ao gráfico" },
+  ];
+  return (
+    <ul className="mt-4">
+      {telas.map((t) => (
+        <li key={t.href}>
+          <a
+            href={t.href}
+            className="group -mx-4 grid gap-x-8 gap-y-0.5 rounded-lg px-4 py-4 text-foreground no-underline transition-colors hover:bg-ground @2xl:grid-cols-[1fr_2fr] @2xl:items-baseline"
+          >
+            <span className="flex items-center gap-2 text-xl font-semibold tracking-tight group-hover:text-primary">
+              {t.titulo}
+              <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
+            </span>
+            <span className="text-base text-muted-foreground">{t.texto}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** O Farol como projeto em destaque: os gráficos, as telas, o pipeline agora e como foi feito. */
 export function FarolAoVivo() {
   const painel = useApi<PainelEtapas>("/etapas");
-  const resumo = useApi<Resumo>("/governanca/resumo");
+  const indicadores = useApi<LinhaIndicadores[]>("/dados/indicadores");
   const luz = useSinal();
-  const subtitulo = "text-2xl font-semibold tracking-tight";
+  const subtitulo = "text-2xl font-semibold tracking-tight md:text-3xl";
 
   return (
     <article className="@container">
@@ -128,27 +174,24 @@ export function FarolAoVivo() {
         </p>
       </header>
 
-      <nav aria-label="Telas do Farol" className="mt-5 flex flex-wrap gap-2">
-        {TELAS.map((t) => (
-          <Button key={t.href} asChild variant="secondary" size="lg" className="px-4">
-            <a className="text-foreground no-underline" href={t.href}>
-              {t.titulo}
-            </a>
-          </Button>
-        ))}
-        <Button asChild size="lg" className="px-4">
-          <a
-            className="text-primary-foreground no-underline"
-            href={REPOSITORIO}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Ver o código
-          </a>
-        </Button>
-      </nav>
+      <section className="mt-6" aria-label="Gráficos">
+        {indicadores.erro ? (
+          <Indisponivel erro={indicadores.erro} oQue="A série de indicadores" />
+        ) : (
+          <div className="min-h-[360px]">
+            {indicadores.dados && <GraficosPrincipais dados={indicadores.dados} />}
+          </div>
+        )}
+      </section>
 
-      <section className="mt-12" aria-labelledby="rota-titulo">
+      <section className="mt-14" aria-labelledby="telas-titulo">
+        <h2 id="telas-titulo" className={subtitulo}>
+          Veja por dentro
+        </h2>
+        <Telas />
+      </section>
+
+      <section className="mt-14" aria-labelledby="rota-titulo">
         <h2 id="rota-titulo" className={subtitulo}>
           O pipeline, agora
         </h2>
@@ -159,20 +202,22 @@ export function FarolAoVivo() {
         )}
       </section>
 
-      <section className="mt-12" aria-labelledby="pilha-titulo">
+      <section className="mt-14" aria-labelledby="pilha-titulo">
         <h2 id="pilha-titulo" className={subtitulo}>
           Como foi construído
         </h2>
         <p className="mt-3 max-w-[64ch] text-base leading-relaxed">
-          Servidor próprio e o nível gratuito do BigQuery.
-          {resumo.dados &&
-            ` Hoje são ${resumo.dados.recursos} tabelas e fontes, ${resumo.dados.testes} testes de qualidade e ${formatarNumero(resumo.dados.pct_colunas_documentadas, 0)}% das colunas documentadas.`}
+          Servidor próprio e o nível gratuito do BigQuery.{" "}
+          <a className="font-medium" href={REPOSITORIO} target="_blank" rel="noreferrer">
+            Veja o código no GitHub
+          </a>
+          .
         </p>
         <dl className="mt-5">
           {PILHA.map((p) => (
             <div
               key={p.nome}
-              className="grid gap-x-6 rounded-lg px-4 py-3 text-base odd:bg-ground sm:grid-cols-2"
+              className="grid gap-x-6 rounded-lg px-4 py-3 text-base odd:bg-ground sm:grid-cols-[1fr_2fr]"
             >
               <dt className="font-semibold">{p.nome}</dt>
               <dd>{p.papel}</dd>
