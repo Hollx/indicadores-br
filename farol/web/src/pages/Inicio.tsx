@@ -1,21 +1,16 @@
 import { ArrowRightIcon } from "lucide-react";
 import { motion } from "motion/react";
 
-import { AUTOR, CHAMADA, DESTAQUES } from "../conteudo/autor";
+import { AUTOR, CHAMADA } from "../conteudo/autor";
 import { useSinal } from "../farol-ao-vivo";
-import { linkDaBancada } from "../rota";
+import { linkDoProjeto } from "../rota";
 
-/** Um resultado de cada frente: custo, IA e automação. O resto fica em Projetos. */
-const RESULTADOS = [
-  { caso: "materializacao", texto: "por consulta, num relatório que lia 79,9 GB" },
-  { caso: "assistente", texto: "consultas certas na IA que responde sobre os dados" },
-  { caso: "painel-status", texto: "entre cargas, num painel que atualizava uma vez por dia" },
-].map((r) => ({ ...r, numero: DESTAQUES.flatMap((d) => d.itens).find((i) => i.caso === r.caso)!.numero }));
+const TECNOLOGIAS = ["Python", "SQL", "BigQuery", "Airflow", "dbt", "Terraform", "NiFi", "CI/CD"];
 
 const botao =
   "inline-flex h-12 items-center gap-2 rounded-md px-5 text-base font-medium no-underline transition-colors active:scale-[0.98]";
 
-/** Primeira tela: quem é, o que entrega, três provas e para onde ir. Cabe sem rolar no computador. */
+/** Primeira tela: quem é, o que entrega, o Farol ao vivo e as tecnologias. Cabe sem rolar no computador. */
 export default function Inicio() {
   const luz = useSinal();
   return (
@@ -37,7 +32,8 @@ export default function Inicio() {
           className="hidden gap-8 px-14 pt-8 text-base font-medium lg:flex xl:px-20 [&>a]:text-white [&>a]:no-underline [&>a:hover]:underline"
         >
           <a href="#/projetos">Projetos</a>
-          <a href={linkDaBancada("farol", null)}>Farol ao vivo</a>
+          <a href={linkDoProjeto("farol", null)}>Farol ao vivo</a>
+          <a href={linkDoProjeto("trajetoria", null)}>Trajetória</a>
           <a href="#/pergunte">Pergunte à IA</a>
         </nav>
         <div className="flex flex-1 flex-col justify-center bg-noite px-5 py-8 lg:bg-transparent md:px-14 md:py-12 xl:px-20">
@@ -71,32 +67,25 @@ export default function Inicio() {
         </div>
       </div>
 
-      <section aria-label="Resultados" className="px-5 pt-2 pb-8 md:px-14 md:pt-8 xl:px-20">
-        <ul className="grid gap-x-10 gap-y-2 md:grid-cols-3">
-          {RESULTADOS.map((r) => (
-            <li key={r.caso}>
-              <a
-                href={linkDaBancada(r.caso, null)}
-                className="group -mx-3 block rounded-lg px-3 py-3 text-white no-underline transition-colors hover:bg-white/10"
-              >
-                <span className="block text-4xl leading-none font-semibold tracking-tight md:text-5xl">
-                  {r.numero}
-                </span>
-                <span className="mt-2 block max-w-[28ch] text-lg leading-snug group-hover:underline">
-                  {r.texto}
-                </span>
-              </a>
-            </li>
+      <div className="grid gap-x-16 gap-y-8 px-5 pt-4 pb-10 md:px-14 md:pt-10 lg:grid-cols-2 xl:px-20">
+        <a href={linkDoProjeto("farol", null)} className="group block text-white no-underline">
+          <span className="flex items-center gap-3 text-3xl leading-tight font-semibold tracking-tight group-hover:underline md:text-4xl">
+            Farol, ao vivo
+            <ArrowRightIcon className="size-7 shrink-0 text-luz" aria-hidden />
+          </span>
+          <span className="mt-2 block min-h-14 max-w-[44ch] text-lg leading-snug" aria-live="polite">
+            {luz?.texto ?? "Meu pipeline aberto, com dados públicos todo dia."}
+          </span>
+        </a>
+        <ul
+          aria-label="Tecnologias"
+          className="flex max-w-[560px] flex-wrap content-start gap-x-7 gap-y-1.5 text-2xl leading-snug font-medium md:text-[28px]"
+        >
+          {TECNOLOGIAS.map((t) => (
+            <li key={t}>{t}</li>
           ))}
         </ul>
-        <p className="mt-4 min-h-6 text-base text-white/80" aria-live="polite">
-          {luz && (
-            <a className="text-white/80 underline-offset-4" href={linkDaBancada("farol", null)}>
-              {luz.texto}
-            </a>
-          )}
-        </p>
-      </section>
+      </div>
     </div>
   );
 }

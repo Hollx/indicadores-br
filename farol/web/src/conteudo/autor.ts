@@ -14,8 +14,7 @@ export const AUTOR = {
 };
 
 /** Uma frase, para a abertura do site. */
-export const CHAMADA =
-  "Construo pipelines no Google Cloud que custam menos e provam que o número está certo.";
+export const CHAMADA = "Construo pipelines em cloud que custam menos e provam que o número está certo.";
 
 export const REPOSITORIO = "https://github.com/Hollx/indicadores-br";
 

@@ -93,7 +93,7 @@ export function FarolAoVivo() {
   const painel = useApi<PainelEtapas>("/etapas");
   const resumo = useApi<Resumo>("/governanca/resumo");
   const luz = useSinal();
-  const h3 = "text-2xl font-semibold tracking-tight";
+  const subtitulo = "text-2xl font-semibold tracking-tight";
 
   return (
     <article className="@container">
@@ -113,9 +113,9 @@ export function FarolAoVivo() {
           animate={{ scale: 1 }}
           transition={{ duration: 6, ease: "easeOut" }}
         />
-        <h2 className="text-3xl leading-[1.05] font-semibold tracking-tight @xl:max-w-[11ch] @xl:text-5xl">
+        <h1 className="text-3xl leading-[1.05] font-semibold tracking-tight @xl:max-w-[11ch] @xl:text-5xl">
           Farol, meu pipeline aberto
-        </h2>
+        </h1>
         <p className="mt-4 text-lg @xl:max-w-[30ch] leading-snug">
           Busca juros, inflação e dólar no Banco Central todo dia, testa e publica.
         </p>
@@ -149,9 +149,9 @@ export function FarolAoVivo() {
       </nav>
 
       <section className="mt-12" aria-labelledby="rota-titulo">
-        <h3 id="rota-titulo" className={h3}>
+        <h2 id="rota-titulo" className={subtitulo}>
           O pipeline, agora
-        </h3>
+        </h2>
         {painel.erro ? (
           <Indisponivel erro={painel.erro} oQue="A situação do pipeline" />
         ) : (
@@ -160,9 +160,9 @@ export function FarolAoVivo() {
       </section>
 
       <section className="mt-12" aria-labelledby="pilha-titulo">
-        <h3 id="pilha-titulo" className={h3}>
+        <h2 id="pilha-titulo" className={subtitulo}>
           Como foi construído
-        </h3>
+        </h2>
         <p className="mt-3 max-w-[64ch] text-base leading-relaxed">
           Servidor próprio e o nível gratuito do BigQuery.
           {resumo.dados &&

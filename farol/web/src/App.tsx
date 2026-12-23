@@ -7,12 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-import { Contatos, Filtros, Perfil } from "./lateral";
 import { MarcaFarol } from "./marca";
-import Bancada from "./pages/Bancada";
 import Inicio from "./pages/Inicio";
 import Pergunte from "./pages/Pergunte";
-import { useRota } from "./rota";
+import Projetos from "./pages/Projetos";
+import { linkDoProjeto, useRota } from "./rota";
 import { aplicar, useTema } from "./tema";
 
 // As telas do Farol carregam só quando abertas: a primeira visita baixa menos.
@@ -26,7 +25,7 @@ type Pagina = { titulo: string; farol?: true; componente: ComponentType };
 
 const PAGINAS = {
   inicio: { titulo: "Início", componente: Inicio },
-  projetos: { titulo: "Projetos", componente: Bancada },
+  projetos: { titulo: "Projetos", componente: Projetos },
   pergunte: { titulo: "Pergunte", componente: Pergunte },
   indicadores: { titulo: "Indicadores", farol: true, componente: Indicadores },
   execucoes: { titulo: "Execuções", farol: true, componente: Monitoramento },
@@ -68,18 +67,31 @@ function BotaoTema({ className }: { className?: string }) {
   );
 }
 
-const LINKS_DO_MENU: { href: string; titulo: string; chave: Chave }[] = [
+const LINKS_DO_MENU: { href: string; titulo: string; chave?: Chave }[] = [
   { href: "#/inicio", titulo: "Início", chave: "inicio" },
   { href: "#/projetos", titulo: "Projetos", chave: "projetos" },
+  { href: linkDoProjeto("trajetoria", null), titulo: "Trajetória" },
   { href: "#/pergunte", titulo: "Pergunte à IA", chave: "pergunte" },
   ...TELAS_DO_FAROL.map((c) => ({ href: `#/${c}`, titulo: PAGINAS[c].titulo, chave: c })),
 ];
 
-/** Celular: marca, tema e menu. */
+const NO_TOPO = [
+  { href: "#/projetos", titulo: "Projetos" },
+  { href: linkDoProjeto("farol", null), titulo: "Farol ao vivo" },
+  { href: linkDoProjeto("trajetoria", null), titulo: "Trajetória" },
+  { href: "#/pergunte", titulo: "Pergunte à IA" },
+];
+
+/** Nome, quatro links e o tema. No celular os links vão para o menu. A tela inicial do computador tem o seu. */
 function Topo({ pagina }: { pagina: Chave }) {
   const [menuAberto, setMenuAberto] = useState(false);
   return (
-    <header className="sticky top-0 z-40 flex h-16 items-center bg-noite px-5 text-white lg:hidden">
+    <header
+      className={cn(
+        "sticky top-0 z-40 flex h-16 items-center bg-noite px-5 text-white",
+        pagina === "inicio" && "lg:hidden",
+      )}
+    >
       <a
         href="#/inicio"
         className="flex items-center gap-3 text-[17px] font-semibold text-white no-underline"
@@ -87,13 +99,24 @@ function Topo({ pagina }: { pagina: Chave }) {
         <MarcaFarol />
         {pagina === "inicio" ? <span className="sr-only">Início</span> : "Diego Obara"}
       </a>
-      <BotaoTema className="ml-auto border-white/20 bg-transparent text-white hover:bg-white/10" />
+      <nav aria-label="Principal" className="ml-auto hidden gap-1 lg:flex">
+        {NO_TOPO.map((l) => (
+          <a
+            key={l.href}
+            href={l.href}
+            className="rounded-md px-4 py-2.5 text-base text-white no-underline transition-colors hover:bg-white/10"
+          >
+            {l.titulo}
+          </a>
+        ))}
+      </nav>
+      <BotaoTema className="ml-auto lg:ml-3 border-white/20 bg-transparent text-white hover:bg-white/10" />
       <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
         <SheetTrigger asChild>
           <Button
             variant="ghost"
             size="icon-lg"
-            className="ml-2 text-white hover:bg-white/10 hover:text-white"
+            className="ml-2 text-white lg:hidden hover:bg-white/10 hover:text-white"
             aria-label="Abrir menu"
           >
             <MenuIcon className="size-5" />
@@ -124,36 +147,11 @@ function Topo({ pagina }: { pagina: Chave }) {
   );
 }
 
-/** Computador, fora da tela inicial: nome, filtros e contato. */
-function Lateral({ pagina }: { pagina: Chave }) {
-  const { parametros } = useRota();
-  const naBancada = pagina === "projetos";
-  return (
-    <aside
-      aria-label="Perfil"
-      className="sticky top-0 hidden h-svh flex-col gap-8 overflow-y-auto bg-noite p-6 text-white xl:p-7 [scrollbar-color:#ffffff55_transparent] [scrollbar-width:thin] lg:flex"
-    >
-      <div className="-mb-3 flex items-center justify-between">
-        <a href="#/inicio" aria-label="Início">
-          <MarcaFarol tamanho={36} />
-        </a>
-        <BotaoTema className="border-white/20 bg-transparent text-white hover:bg-white/10" />
-      </div>
-      <Perfil />
-      <Filtros
-        filtro={naBancada ? parametros.get("filtro") : "nenhum"}
-        caso={naBancada ? parametros.get("caso") : null}
-      />
-      <Contatos />
-    </aside>
-  );
-}
-
 /** Navegação entre as telas do Farol. */
 function BarraDoFarol({ pagina }: { pagina: Chave }) {
   return (
     <div className="bg-ground">
-      <div className="px-1 lg:px-10">
+      <div className="mx-auto max-w-[1360px] px-1 lg:px-8">
         <nav aria-label="Telas do Farol" className="flex flex-wrap gap-1 px-1 py-2.5 lg:-ml-4 lg:px-0">
           {TELAS_DO_FAROL.map((c) => (
             <a
@@ -189,29 +187,20 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div
-        className={cn(
-          "min-h-svh bg-background text-base",
-          pagina !== "inicio" &&
-            "lg:grid lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]",
-        )}
-      >
+      <div className="min-h-svh bg-background text-base">
         <Topo pagina={pagina} />
-        {pagina !== "inicio" && <Lateral pagina={pagina} />}
-        <div className="min-w-0">
-          {noFarol && <BarraDoFarol pagina={pagina} />}
-          <main>
-            {noFarol ? (
-              <div className="max-w-[1360px] px-5 pt-9 pb-24 lg:px-10">
-                <Suspense fallback={<p className="estado min-h-[60vh]">Carregando…</p>}>
-                  <Componente />
-                </Suspense>
-              </div>
-            ) : (
-              <Componente />
-            )}
-          </main>
-        </div>
+        {noFarol && <BarraDoFarol pagina={pagina} />}
+        <main>
+          {noFarol ? (
+            <div className="mx-auto max-w-[1360px] px-5 pt-9 pb-24 lg:px-8">
+              <Suspense fallback={<p className="estado min-h-[60vh]">Carregando…</p>}>
+                <Componente />
+              </Suspense>
+            </div>
+          ) : (
+            <Componente />
+          )}
+        </main>
       </div>
     </MotionConfig>
   );

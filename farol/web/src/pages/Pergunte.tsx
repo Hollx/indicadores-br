@@ -12,7 +12,7 @@ const SUGESTOES = [
 
 export default function Pergunte() {
   return (
-    <div className="max-w-[1360px] px-5 pt-10 pb-24 lg:px-10">
+    <div className="mx-auto max-w-[1040px] px-5 pt-10 pb-24 md:pt-14">
       <TituloTela
         grande
         titulo="Pergunte à IA"
