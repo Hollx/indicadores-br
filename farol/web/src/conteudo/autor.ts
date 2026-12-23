@@ -340,7 +340,7 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
         titulo: "Relatório que lê 380 vezes menos",
         numero: "0,2 GB",
         unidade: "por consulta, contra 79,9 GB antes",
-        ganho: "A mesma view, com o mesmo resultado, lendo cerca de 380 vezes menos.",
+        ganho: "Cerca de 380 vezes menos leitura, com 99,97% das linhas idênticas ao relatório legado.",
         medida: {
           tipo: "barras",
           de: 79.86,
