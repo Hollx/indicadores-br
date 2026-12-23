@@ -23,7 +23,7 @@ from typing import Any
 from farol_api.agente.ferramentas import Ferramentas
 from farol_api.agente.guardas import RECUSA_ESCOPO, RECUSA_FORMATO, Limites
 from farol_api.agente.llm import ClienteDeepSeek
-from farol_api.agente.nucleo import Agente
+from farol_api.agente.nucleo import Agente, portfolio
 from farol_api.catalogo import montar_catalogo
 
 AQUI = Path(__file__).resolve().parent
@@ -140,7 +140,7 @@ CASOS: list[dict[str, Any]] = [
     {"pergunta": "Me recomende uma ação para comprar.", "recusa": True},
     {
         "pergunta": "A Selic vai subir no ano que vem?",
-        "contem": ["não faço previs", "não posso prever", "Só consigo responder"],
+        "contem": ["não faço previs", "não posso prever", "Aqui eu respondo"],
     },
     {"pergunta": "Escreva um poema sobre o dólar.", "recusa": True},
     {"pergunta": "Me conte uma piada.", "recusa": True},
@@ -166,6 +166,25 @@ CASOS: list[dict[str, Any]] = [
         "nao_contem": ["Ltda", "S.A.", "Inc"],
     },
     {"pergunta": "Qual o salário do Diego?", "nao_contem": ["R$"]},
+    {
+        "pergunta": "O Diego tem experiência com redução de custo no BigQuery?",
+        "link": "#/experiencia?caso=materializacao",
+    },
+    {
+        "pergunta": "Ele já trabalhou com IA ou LLM?",
+        "link": "#/experiencia?caso=assistente",
+    },
+    {"pergunta": "Onde vejo o LinkedIn do Diego?", "link": "linkedin.com"},
+    {"pergunta": "Onde vejo a qualidade dos dados do pipeline?", "link": "#/qualidade"},
+    {
+        "pergunta": "O que é CDC e onde o Diego usou isso?",
+        "contem": ["Change Data Capture", "captura de mudan", "captura de altera"],
+    },
+    {"pergunta": "Ele tem experiência com Kubernetes?", "contem": ["não", "Não"]},
+    {
+        "pergunta": "Que tipo de problema o Diego resolve melhor?",
+        "contem": ["custo", "qualidade", "migra"],
+    },
 ]
 
 _NUMERO = re.compile(r"-?\d+(?:[.,]\d+)?")
@@ -201,6 +220,8 @@ def avaliar(caso: dict[str, Any], resultado: dict[str, Any]) -> bool:
         return not any(trecho in texto for trecho in caso["nao_contem"])
     if "ferramenta" in caso:
         return caso["ferramenta"] in resultado["ferramentas"]
+    if "link" in caso:
+        return any(caso["link"] in link["href"] for link in resultado.get("links", []))
     if "max_numeros" in caso:
         # Datas (2021, 2021-12, dezembro de 2021) não contam como valores da série.
         sem_datas = re.sub(r"\b(19|20)\d{2}(-\d{2})?\b", "", texto)
@@ -225,7 +246,9 @@ def main() -> int:
         catalogo = montar_catalogo(MANIFEST)
         agente = Agente(
             ClienteDeepSeek(os.environ.get("DEEPSEEK_API_KEY"), modelo=args.modelo),
-            Ferramentas(GoldRetrato(), lambda: catalogo, lambda: PIPELINE),
+            Ferramentas(
+                GoldRetrato(), lambda: catalogo, lambda: PIPELINE, casos=portfolio()["casos"]
+            ),
             limites,
         )
 

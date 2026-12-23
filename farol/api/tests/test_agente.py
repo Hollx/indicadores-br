@@ -258,6 +258,7 @@ def test_fluxo_com_ferramenta(limites):
         "status": "ok",
         "resposta": "Em 2023 a Selic média foi de 13,25% a.a.",
         "ferramentas": ["consultar_indicadores"],
+        "links": [],
     }
     resultado_ferramenta = llm.recebido[1][-1]
     assert resultado_ferramenta["role"] == "tool" and resultado_ferramenta["tool_call_id"] == "c1"
@@ -339,3 +340,49 @@ def test_portfolio_sincronizado_com_o_front():
     dados = json.loads((raiz / "api/farol_api/agente/portfolio.json").read_text(encoding="utf-8"))
     assert ids_front == {c["id"] for c in dados["casos"]}
     assert RECUSA_ESCOPO in instrucoes()
+
+
+def _ferramentas_com_casos() -> Ferramentas:
+    casos = [{"id": "materializacao", "titulo": "View de 80 GB virou 0,2 GB"}]
+    return Ferramentas(GoldFalso(), lambda: [], lambda: {}, casos=casos)
+
+
+def test_link_vem_da_lista_e_nao_do_modelo(limites):
+    llm = LLMFalso(
+        [
+            _chamada("indicar_no_site", {"destino": "caso:materializacao"}),
+            _texto("Sim: ele reduziu o custo de uma view de 79,86 GB para 0,207 GB."),
+        ]
+    )
+    r = Agente(llm, _ferramentas_com_casos(), limites).responder("Ele reduz custo?", "1.1.1.1")
+    assert r["status"] == "ok"
+    assert r["links"] == [
+        {"titulo": "View de 80 GB virou 0,2 GB", "href": "#/experiencia?caso=materializacao"}
+    ]
+    assert r["ferramentas"] == []
+
+
+def test_destino_fora_da_lista_e_rejeitado():
+    r = _ferramentas_com_casos().executar(
+        "indicar_no_site", {"destino": "https://malicioso.example"}
+    )
+    assert "erro" in r
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    ["Veja em https://exemplo.com", "Acesse www.exemplo.com", "Abra #/experiencia para ver"],
+)
+def test_url_no_texto_e_bloqueada(resposta):
+    assert verificar_resposta(resposta) == "formato"
+
+
+def test_resposta_junto_com_o_link_ja_e_a_final(limites):
+    completa = "O Diego reduziu o custo de uma view de 79,86 GB para 0,207 GB por consulta."
+    mensagem = _chamada("indicar_no_site", {"destino": "caso:materializacao"})
+    mensagem["content"] = completa
+    llm = LLMFalso([mensagem])
+    r = Agente(llm, _ferramentas_com_casos(), limites).responder("Ele reduz custo?", "1.1.1.1")
+    assert r["resposta"] == completa
+    assert len(r["links"]) == 1
+    assert len(llm.recebido) == 1

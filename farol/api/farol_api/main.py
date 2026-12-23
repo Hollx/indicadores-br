@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from .agente.ferramentas import Ferramentas
 from .agente.guardas import Limites
 from .agente.llm import ClienteDeepSeek
-from .agente.nucleo import Agente
+from .agente.nucleo import Agente, portfolio
 from .artefatos import ArtefatoAusente, LeitorArtefatos
 from .catalogo import montar_catalogo, montar_linhagem, resumir_cobertura
 from .dados import INDICADORES_FOCUS, DadosIndisponiveis, FonteGold
@@ -307,7 +307,9 @@ def obter_agente() -> Agente:
             os.environ.get("DEEPSEEK_API_KEY"),
             modelo=os.environ.get("AGENTE_MODELO", "deepseek-flash"),
         ),
-        ferramentas=Ferramentas(obter_gold(), _catalogo_atual, _situacao_pipeline),
+        ferramentas=Ferramentas(
+            obter_gold(), _catalogo_atual, _situacao_pipeline, casos=portfolio()["casos"]
+        ),
         limites=Limites(
             os.environ.get("FAROL_DB", "farol.db"),
             por_ip_hora=int(os.environ.get("AGENTE_POR_IP_HORA", "10")),

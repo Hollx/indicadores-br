@@ -25,6 +25,27 @@ COLUNAS = {
     "ipca_12m": ("ipca_acumulado_12m", "IPCA acumulado em 12 meses, %"),
 }
 
+# Lugares do site que o assistente pode indicar. Links saem só daqui, nunca do texto do modelo.
+PAGINAS_SITE = {
+    "inicio": ("Visão geral do Farol", "#/inicio"),
+    "experiencia": ("Experiência do Diego", "#/experiencia"),
+    "indicadores": ("Indicadores econômicos", "#/indicadores"),
+    "execucoes": ("Execuções do pipeline", "#/execucoes"),
+    "qualidade": ("Qualidade dos dados", "#/qualidade"),
+    "catalogo": ("Catálogo de dados", "#/catalogo"),
+    "linhagem": ("Linhagem dos dados", "#/linhagem"),
+    "linkedin": ("LinkedIn do Diego", "https://www.linkedin.com/in/diego-obara-8988181a6"),
+    "github": ("Código do Farol no GitHub", "https://github.com/Hollx/indicadores-br"),
+}
+
+
+def destinos_do_site(casos: list[dict[str, Any]]) -> dict[str, tuple[str, str]]:
+    destinos = dict(PAGINAS_SITE)
+    for caso in casos:
+        destinos[f"caso:{caso['id']}"] = (caso["titulo"], f"#/experiencia?caso={caso['id']}")
+    return destinos
+
+
 _MES = re.compile(r"^(19|20)\d{2}-(0[1-9]|1[0-2])$")
 
 
@@ -45,7 +66,7 @@ def _estrito(nome: str, descricao: str, propriedades: dict[str, Any]) -> dict[st
     }
 
 
-def esquemas(tabelas: list[str]) -> list[dict[str, Any]]:
+def esquemas(tabelas: list[str], destinos: list[str]) -> list[dict[str, Any]]:
     """Schemas das ferramentas. Ordem e conteúdo estáveis para o cache de prefixo funcionar."""
     return [
         _estrito(
@@ -76,6 +97,13 @@ def esquemas(tabelas: list[str]) -> list[dict[str, Any]]:
             "consultar_catalogo",
             "Descrição, colunas, dono e testes de qualidade de uma tabela do catálogo do Farol.",
             {"tabela": {"type": "string", "enum": tabelas}},
+        ),
+        _estrito(
+            "indicar_no_site",
+            "Mostra ao visitante um link para onde o assunto pode ser visto no site: uma página "
+            "do Farol, um caso da experiência do Diego (caso:<id>), o LinkedIn ou o GitHub. "
+            "Chame sempre que a resposta falar de um caso, de uma página ou do perfil do Diego.",
+            {"destino": {"type": "string", "enum": destinos}},
         ),
     ]
 
@@ -157,8 +185,7 @@ def consultar_focus(gold: FonteGold, args: dict[str, Any]) -> dict[str, Any]:
     return {
         "indicador": indicador,
         "explicacao": (
-            "erro = esperado - realizado, em pontos percentuais; "
-            "horizonte = meses de antecedência"
+            "erro = esperado - realizado, em pontos percentuais; horizonte = meses de antecedência"
         ),
         "por_horizonte": [{k: _arredondar(v) for k, v in linha.items()} for linha in linhas][:13],
     }
@@ -189,7 +216,9 @@ class Ferramentas:
         gold: FonteGold,
         catalogo: Callable[[], list[dict[str, Any]]],
         pipeline: Callable[[], dict[str, Any]],
+        casos: list[dict[str, Any]] | None = None,
     ):
+        self.destinos = destinos_do_site(casos or [])
         self.gold = gold
         self._catalogo = catalogo
         self._pipeline = pipeline
@@ -201,7 +230,7 @@ class Ferramentas:
             return []
 
     def esquemas(self) -> list[dict[str, Any]]:
-        return esquemas(self.nomes_tabelas() or ["indisponivel"])
+        return esquemas(self.nomes_tabelas() or ["indisponivel"], list(self.destinos))
 
     def executar(self, nome: str, args: dict[str, Any]) -> dict[str, Any]:
         try:
@@ -211,6 +240,12 @@ class Ferramentas:
                 return consultar_focus(self.gold, args)
             if nome == "consultar_catalogo":
                 return consultar_catalogo(self._catalogo(), args)
+            if nome == "indicar_no_site":
+                destino = args.get("destino")
+                if destino not in self.destinos:
+                    raise ErroFerramenta("destino desconhecido")
+                titulo, href = self.destinos[destino]
+                return {"link": {"titulo": titulo, "href": href}}
             if nome == "situacao_pipeline":
                 return {
                     "consultado_em": datetime.now(UTC).isoformat(timespec="minutes"),

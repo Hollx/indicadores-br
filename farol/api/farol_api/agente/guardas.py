@@ -27,9 +27,9 @@ TAMANHO_MAXIMO_PERGUNTA = 400
 TAMANHO_MAXIMO_RESPOSTA = 1800
 
 RECUSA_ESCOPO = (
-    "Só consigo responder sobre o Farol: os indicadores econômicos (Selic, IPCA, IGP-M, dólar "
-    "e Boletim Focus), o pipeline e a qualidade dos dados, o catálogo, e a experiência e os "
-    "projetos do Diego. As respostas são sempre em texto."
+    "Aqui eu respondo sobre o Diego (experiência, projetos, ferramentas, formação) e sobre o "
+    "Farol: os indicadores econômicos, o pipeline e a qualidade dos dados. "
+    "As respostas são sempre em texto."
 )
 RECUSA_FORMATO = (
     "Respondo só em texto corrido, sem JSON, SQL, código ou exportação de dados. "
@@ -68,6 +68,7 @@ _SAIDA_PROIBIDA = [
         r"\b(drop|insert|delete|update|create|alter)\s+(table|into|from|view)\b",
         r"</?[a-z][a-z0-9]*(\s[^<>]*)?>",
         r"(^|\n)\s*\|.*\|.*\n\s*\|?\s*[-:]{3,}",
+        r"https?://|www\.|#/",
     )
 ]
 

@@ -6,6 +6,7 @@ ferramenta com argumentos que batem exatamente com o schema.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
@@ -77,6 +78,19 @@ class ClienteDeepSeek:
         self.url = url.rstrip("/")
         self.timeout_s = timeout_s
 
+    def _enviar(self, corpo: dict[str, Any], final: bool = False) -> httpx.Response | None:
+        try:
+            return httpx.post(
+                f"{self.url}/chat/completions",
+                json=corpo,
+                headers={"Authorization": f"Bearer {self.chave}"},
+                timeout=self.timeout_s,
+            )
+        except httpx.TransportError:
+            if final:
+                raise
+            return None
+
     def conversar(
         self, mensagens: list[dict[str, Any]], ferramentas: list[dict[str, Any]], max_tokens: int
     ) -> Resposta:
@@ -92,12 +106,10 @@ class ClienteDeepSeek:
         if ferramentas:
             corpo["tools"] = ferramentas
         try:
-            resposta = httpx.post(
-                f"{self.url}/chat/completions",
-                json=corpo,
-                headers={"Authorization": f"Bearer {self.chave}"},
-                timeout=self.timeout_s,
-            )
+            resposta = self._enviar(corpo)
+            if resposta is None or resposta.status_code in (429, 500, 502, 503, 504):
+                time.sleep(1)  # falha passageira: uma nova tentativa, e só uma
+                resposta = self._enviar(corpo, final=True)
             resposta.raise_for_status()
             dados = resposta.json()
             return Resposta(mensagem=dados["choices"][0]["message"], uso=dados.get("usage") or {})
