@@ -67,6 +67,18 @@ export const CARGOS: Cargo[] = [
         caso: "cdc-silver",
       },
       {
+        ganho: "custo",
+        texto:
+          "Unifiquei o relatório de duas marcas numa base só e cortei a leitura de 76,35 para 29,17 GiB por execução, com o mesmo resultado.",
+        caso: "relatorio-unificado",
+      },
+      {
+        ganho: "velocidade",
+        texto:
+          "Levei um painel de status de carga diária para carga a cada 10 minutos, com prazo por etapa em dias úteis, dentro da plataforma do cliente.",
+        caso: "painel-status",
+      },
+      {
         ganho: "qualidade",
         texto:
           "Migrei relatórios legados de SQL Server e Tableau para BigQuery e Looker Studio com reconciliação linha a linha: 0 processo faltando e 99,97% das linhas idênticas.",
@@ -174,6 +186,36 @@ export const CASOS: Caso[] = [
     noFarol: { href: "#/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
   },
   {
+    id: "relatorio-unificado",
+    titulo: "Um relatório para duas marcas, lendo 2,6 vezes menos",
+    problema:
+      "Duas marcas precisavam do mesmo relatório de atividades, e a primeira versão da carga lia direto tabelas brutas sem partição: 76,35 GiB por execução.",
+    feito: [
+      "Troquei a fonte por uma tabela silver particionada por data e clusterizada pelo id do processo.",
+      "A silver tinha uma coluna de horário com defeito. Em vez de voltar ao dado bruto, cruzei pela instância da atividade, uma chave que o defeito não alcança.",
+      "As duas marcas dividem uma base gold. A visão com os campos extras de uma delas lê 4,09 GB, sem repetir a varredura de 42,85 GB da base.",
+    ],
+    resultado:
+      "A leitura caiu de 76,35 para 29,17 GiB por execução, com o mesmo resultado nas duas versões, e a carga roda em 18 segundos.",
+    ferramentas: ["BigQuery", "Scheduled queries", "Particionamento", "Clustering", "SQL"],
+    noFarol: { href: "#/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
+  },
+  {
+    id: "painel-status",
+    titulo: "Painel de status que saiu de uma vez por dia para cada 10 minutos",
+    problema:
+      "O acompanhamento de projetos de um cliente dependia de uma carga por dia, então o painel mostrava a situação da véspera.",
+    feito: [
+      "Painel de etapas com prazo em dias úteis para cada uma, do projeto até a atividade, aberto dentro da plataforma do cliente.",
+      "Componente genérico: etapas, prazos e rótulos são configuração, para servir a outros clientes sem mudar o código.",
+      "Carga a cada 10 minutos, com cerca de 2,65 GB e 30 segundos por vez. No primeiro dia ela bateu na cota de partições do BigQuery; tirei a partição e mantive o cluster.",
+    ],
+    resultado:
+      "O painel passou a mostrar os dados com no máximo cerca de 15 minutos de atraso. Depois do ajuste, 98 de 98 cargas seguidas deram certo.",
+    ferramentas: ["BigQuery", "Scheduled queries", "React", "Python", "SQL"],
+    noFarol: { href: "#/execucoes", texto: "Execuções acompanhadas de perto, como no Farol" },
+  },
+  {
     id: "migracao",
     titulo: "Migração de relatórios legados para o BigQuery, provando que nada mudou",
     problema:
@@ -241,6 +283,7 @@ export const CASOS: Caso[] = [
       "Assistente text-to-SQL em FastAPI e Docker com provedor de LLM trocável, hoje com 6 domínios de dados em produção.",
       "Princípio do desenho: o LLM nunca é a fonte de um dado. Validação, permissões e números saem do código.",
       "Validador que aceita só SELECT em tabelas autorizadas, com teto de bytes por domínio: uma pergunta típica é cobrada entre 0,02 e 1,01 GB.",
+      "Filtro obrigatório na coluna clusterizada das tabelas grandes: uma consulta estimada em 28,4 GB foi cobrada em 0,296 GB.",
       "Suíte de avaliação com 87 casos de SQL e 36 de roteamento entre domínios, rodando em segundos.",
     ],
     resultado:
@@ -363,6 +406,20 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
           rotuloPara: "Como tabela silver: 1,4 TB por mês",
         },
       },
+      {
+        caso: "relatorio-unificado",
+        titulo: "Um relatório para duas marcas",
+        numero: "29 GiB",
+        unidade: "por execução, contra 76 GiB antes",
+        ganho: "A mesma informação lida de uma camada organizada, em vez das tabelas brutas.",
+        medida: {
+          tipo: "barras",
+          de: 76.35,
+          para: 29.17,
+          rotuloDe: "Antes: 76,35 GiB",
+          rotuloPara: "Depois: 29,17 GiB",
+        },
+      },
     ],
   },
   {
@@ -380,6 +437,19 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
           certos: 86,
           total: 87,
           legenda: "Cada marca é um caso da suíte de avaliação",
+        },
+      },
+      {
+        caso: "painel-status",
+        titulo: "Painel de status quase ao vivo",
+        numero: "10 min",
+        unidade: "entre uma carga e outra, contra uma vez por dia",
+        ganho: "O cliente vê a situação de cada etapa, com prazo em dias úteis, sem sair da plataforma dele.",
+        medida: {
+          tipo: "acertos",
+          certos: 98,
+          total: 98,
+          legenda: "Cada marca é uma carga seguida que deu certo depois do ajuste",
         },
       },
       {
