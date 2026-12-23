@@ -4,6 +4,7 @@ import { useApi } from "./api";
 import { Status, quando } from "./componentes";
 import {
   IconeCatalogo,
+  IconeConversa,
   IconeExecucoes,
   IconeExterno,
   IconeGrafico,
@@ -23,6 +24,7 @@ import Experiencia from "./pages/Experiencia";
 import Indicadores from "./pages/Indicadores";
 import Linhagem from "./pages/Linhagem";
 import Monitoramento from "./pages/Monitoramento";
+import Pergunte from "./pages/Pergunte";
 import Qualidade from "./pages/Qualidade";
 import VisaoGeral from "./pages/VisaoGeral";
 import { aplicar, useTema, type Preferencia } from "./tema";
@@ -59,6 +61,7 @@ type Pagina = {
 const PAGINAS = {
   inicio: { titulo: "Visão geral", grupo: "Comece aqui", icone: IconeInicio, componente: VisaoGeral },
   experiencia: { titulo: "Experiência", grupo: "Comece aqui", icone: IconePessoa, componente: Experiencia },
+  pergunte: { titulo: "Pergunte", grupo: "Comece aqui", icone: IconeConversa, componente: Pergunte },
   indicadores: {
     titulo: "Indicadores",
     grupo: "O que os dados dizem",

@@ -1690,3 +1690,74 @@ p {
     justify-self: start;
   }
 }
+
+/* --- Pergunte ao Farol ------------------------------------------------------------------- */
+.pergunte-form textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--ground);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--fs-body);
+  resize: vertical;
+}
+.pergunte-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.pergunte-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.pergunte-acoes .botao-secundario {
+  margin-top: 8px;
+}
+.pergunte-acoes .botao-secundario:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.pergunte-contador {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.pergunte-sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.pergunte-sugestao {
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--fs-small);
+}
+.pergunte-sugestao:hover:not(:disabled) {
+  background: var(--raised);
+}
+.pergunte-resposta {
+  font-size: 17px;
+  line-height: 1.55;
+  max-width: 72ch;
+  white-space: pre-wrap;
+}
+.pergunte-pensando {
+  color: var(--muted);
+}
+.pergunte-fontes,
+.pergunte-nota {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: var(--fs-small);
+  max-width: 80ch;
+}
+.pergunte-nota {
+  margin-top: var(--gap);
+}

@@ -1,0 +1,680 @@
+{
+"indicadores": [
+{
+"mes": "2021-12-01",
+"selic_meta_media": 9.25,
+"dolar_compra_medio": 5.6502,
+"ipca_mensal": 0.73,
+"igpm_mensal": 0.87,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-01-01",
+"selic_meta_media": 9.25,
+"dolar_compra_medio": 5.5341,
+"ipca_mensal": 0.54,
+"igpm_mensal": 1.82,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-02-01",
+"selic_meta_media": 10.64,
+"dolar_compra_medio": 5.1966,
+"ipca_mensal": 1.01,
+"igpm_mensal": 1.83,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-03-01",
+"selic_meta_media": 11.23,
+"dolar_compra_medio": 4.9684,
+"ipca_mensal": 1.62,
+"igpm_mensal": 1.74,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-04-01",
+"selic_meta_media": 11.75,
+"dolar_compra_medio": 4.758,
+"ipca_mensal": 1.06,
+"igpm_mensal": 1.41,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-05-01",
+"selic_meta_media": 12.62,
+"dolar_compra_medio": 4.9551,
+"ipca_mensal": 0.47,
+"igpm_mensal": 0.52,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-06-01",
+"selic_meta_media": 13.0,
+"dolar_compra_medio": 5.0492,
+"ipca_mensal": 0.67,
+"igpm_mensal": 0.59,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-07-01",
+"selic_meta_media": 13.25,
+"dolar_compra_medio": 5.3681,
+"ipca_mensal": -0.68,
+"igpm_mensal": 0.21,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-08-01",
+"selic_meta_media": 13.7,
+"dolar_compra_medio": 5.1433,
+"ipca_mensal": -0.36,
+"igpm_mensal": -0.7,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-09-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.237,
+"ipca_mensal": -0.29,
+"igpm_mensal": -0.95,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-10-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.2503,
+"ipca_mensal": 0.59,
+"igpm_mensal": -0.97,
+"ipca_acumulado_12m": null
+},
+{
+"mes": "2022-11-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.2747,
+"ipca_mensal": 0.41,
+"igpm_mensal": -0.56,
+"ipca_acumulado_12m": 5.9
+},
+{
+"mes": "2022-12-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.2424,
+"ipca_mensal": 0.62,
+"igpm_mensal": 0.45,
+"ipca_acumulado_12m": 5.78
+},
+{
+"mes": "2023-01-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.2007,
+"ipca_mensal": 0.53,
+"igpm_mensal": 0.21,
+"ipca_acumulado_12m": 5.77
+},
+{
+"mes": "2023-02-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.1717,
+"ipca_mensal": 0.84,
+"igpm_mensal": -0.06,
+"ipca_acumulado_12m": 5.6
+},
+{
+"mes": "2023-03-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.2115,
+"ipca_mensal": 0.71,
+"igpm_mensal": 0.05,
+"ipca_acumulado_12m": 4.65
+},
+{
+"mes": "2023-04-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.0197,
+"ipca_mensal": 0.61,
+"igpm_mensal": -0.95,
+"ipca_acumulado_12m": 4.18
+},
+{
+"mes": "2023-05-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 4.9828,
+"ipca_mensal": 0.23,
+"igpm_mensal": -1.84,
+"ipca_acumulado_12m": 3.94
+},
+{
+"mes": "2023-06-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 4.8516,
+"ipca_mensal": -0.08,
+"igpm_mensal": -1.93,
+"ipca_acumulado_12m": 3.16
+},
+{
+"mes": "2023-07-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 4.8008,
+"ipca_mensal": 0.12,
+"igpm_mensal": -0.72,
+"ipca_acumulado_12m": 3.99
+},
+{
+"mes": "2023-08-01",
+"selic_meta_media": 13.28,
+"dolar_compra_medio": 4.9035,
+"ipca_mensal": 0.23,
+"igpm_mensal": -0.14,
+"ipca_acumulado_12m": 4.61
+},
+{
+"mes": "2023-09-01",
+"selic_meta_media": 13.08,
+"dolar_compra_medio": 4.937,
+"ipca_mensal": 0.26,
+"igpm_mensal": 0.37,
+"ipca_acumulado_12m": 5.19
+},
+{
+"mes": "2023-10-01",
+"selic_meta_media": 12.75,
+"dolar_compra_medio": 5.0648,
+"ipca_mensal": 0.24,
+"igpm_mensal": 0.5,
+"ipca_acumulado_12m": 4.82
+},
+{
+"mes": "2023-11-01",
+"selic_meta_media": 12.27,
+"dolar_compra_medio": 4.8983,
+"ipca_mensal": 0.28,
+"igpm_mensal": 0.59,
+"ipca_acumulado_12m": 4.68
+},
+{
+"mes": "2023-12-01",
+"selic_meta_media": 11.96,
+"dolar_compra_medio": 4.8972,
+"ipca_mensal": 0.56,
+"igpm_mensal": 0.74,
+"ipca_acumulado_12m": 4.62
+},
+{
+"mes": "2024-01-01",
+"selic_meta_media": 11.75,
+"dolar_compra_medio": 4.9144,
+"ipca_mensal": 0.42,
+"igpm_mensal": 0.07,
+"ipca_acumulado_12m": 4.51
+},
+{
+"mes": "2024-02-01",
+"selic_meta_media": 11.25,
+"dolar_compra_medio": 4.9644,
+"ipca_mensal": 0.83,
+"igpm_mensal": -0.52,
+"ipca_acumulado_12m": 4.5
+},
+{
+"mes": "2024-03-01",
+"selic_meta_media": 11.07,
+"dolar_compra_medio": 4.9801,
+"ipca_mensal": 0.16,
+"igpm_mensal": -0.47,
+"ipca_acumulado_12m": 3.93
+},
+{
+"mes": "2024-04-01",
+"selic_meta_media": 10.75,
+"dolar_compra_medio": 5.1291,
+"ipca_mensal": 0.38,
+"igpm_mensal": 0.31,
+"ipca_acumulado_12m": 3.69
+},
+{
+"mes": "2024-05-01",
+"selic_meta_media": 10.56,
+"dolar_compra_medio": 5.133,
+"ipca_mensal": 0.46,
+"igpm_mensal": 0.89,
+"ipca_acumulado_12m": 3.93
+},
+{
+"mes": "2024-06-01",
+"selic_meta_media": 10.5,
+"dolar_compra_medio": 5.389,
+"ipca_mensal": 0.21,
+"igpm_mensal": 0.81,
+"ipca_acumulado_12m": 4.23
+},
+{
+"mes": "2024-07-01",
+"selic_meta_media": 10.5,
+"dolar_compra_medio": 5.542,
+"ipca_mensal": 0.38,
+"igpm_mensal": 0.61,
+"ipca_acumulado_12m": 4.5
+},
+{
+"mes": "2024-08-01",
+"selic_meta_media": 10.5,
+"dolar_compra_medio": 5.5526,
+"ipca_mensal": -0.02,
+"igpm_mensal": 0.29,
+"ipca_acumulado_12m": 4.24
+},
+{
+"mes": "2024-09-01",
+"selic_meta_media": 10.6,
+"dolar_compra_medio": 5.5416,
+"ipca_mensal": 0.44,
+"igpm_mensal": 0.62,
+"ipca_acumulado_12m": 4.42
+},
+{
+"mes": "2024-10-01",
+"selic_meta_media": 10.75,
+"dolar_compra_medio": 5.6241,
+"ipca_mensal": 0.56,
+"igpm_mensal": 1.52,
+"ipca_acumulado_12m": 4.76
+},
+{
+"mes": "2024-11-01",
+"selic_meta_media": 11.15,
+"dolar_compra_medio": 5.8071,
+"ipca_mensal": 0.39,
+"igpm_mensal": 1.3,
+"ipca_acumulado_12m": 4.87
+},
+{
+"mes": "2024-12-01",
+"selic_meta_media": 11.9,
+"dolar_compra_medio": 6.097,
+"ipca_mensal": 0.52,
+"igpm_mensal": 0.94,
+"ipca_acumulado_12m": 4.83
+},
+{
+"mes": "2025-01-01",
+"selic_meta_media": 12.31,
+"dolar_compra_medio": 6.0218,
+"ipca_mensal": 0.16,
+"igpm_mensal": 0.27,
+"ipca_acumulado_12m": 4.56
+},
+{
+"mes": "2025-02-01",
+"selic_meta_media": 13.25,
+"dolar_compra_medio": 5.7656,
+"ipca_mensal": 1.31,
+"igpm_mensal": 1.06,
+"ipca_acumulado_12m": 5.06
+},
+{
+"mes": "2025-03-01",
+"selic_meta_media": 13.64,
+"dolar_compra_medio": 5.7468,
+"ipca_mensal": 0.56,
+"igpm_mensal": -0.34,
+"ipca_acumulado_12m": 5.48
+},
+{
+"mes": "2025-04-01",
+"selic_meta_media": 14.25,
+"dolar_compra_medio": 5.7837,
+"ipca_mensal": 0.43,
+"igpm_mensal": 0.24,
+"ipca_acumulado_12m": 5.53
+},
+{
+"mes": "2025-05-01",
+"selic_meta_media": 14.64,
+"dolar_compra_medio": 5.6674,
+"ipca_mensal": 0.26,
+"igpm_mensal": -0.49,
+"ipca_acumulado_12m": 5.32
+},
+{
+"mes": "2025-06-01",
+"selic_meta_media": 14.85,
+"dolar_compra_medio": 5.5471,
+"ipca_mensal": 0.24,
+"igpm_mensal": -1.67,
+"ipca_acumulado_12m": 5.35
+},
+{
+"mes": "2025-07-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.5285,
+"ipca_mensal": 0.26,
+"igpm_mensal": -0.77,
+"ipca_acumulado_12m": 5.23
+},
+{
+"mes": "2025-08-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.4469,
+"ipca_mensal": -0.11,
+"igpm_mensal": 0.36,
+"ipca_acumulado_12m": 5.13
+},
+{
+"mes": "2025-09-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.3674,
+"ipca_mensal": 0.48,
+"igpm_mensal": 0.42,
+"ipca_acumulado_12m": 5.17
+},
+{
+"mes": "2025-10-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.3855,
+"ipca_mensal": 0.09,
+"igpm_mensal": -0.36,
+"ipca_acumulado_12m": 4.68
+},
+{
+"mes": "2025-11-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.3409,
+"ipca_mensal": 0.18,
+"igpm_mensal": 0.27,
+"ipca_acumulado_12m": 4.46
+},
+{
+"mes": "2025-12-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.4531,
+"ipca_mensal": 0.33,
+"igpm_mensal": -0.01,
+"ipca_acumulado_12m": 4.26
+},
+{
+"mes": "2026-01-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.338,
+"ipca_mensal": 0.33,
+"igpm_mensal": 0.41,
+"ipca_acumulado_12m": 4.44
+},
+{
+"mes": "2026-02-01",
+"selic_meta_media": 15.0,
+"dolar_compra_medio": 5.2006,
+"ipca_mensal": 0.7,
+"igpm_mensal": -0.73,
+"ipca_acumulado_12m": 3.81
+},
+{
+"mes": "2026-03-01",
+"selic_meta_media": 14.9,
+"dolar_compra_medio": 5.2316,
+"ipca_mensal": 0.88,
+"igpm_mensal": 0.52,
+"ipca_acumulado_12m": 4.14
+},
+{
+"mes": "2026-04-01",
+"selic_meta_media": 14.74,
+"dolar_compra_medio": 5.0331,
+"ipca_mensal": 0.67,
+"igpm_mensal": 2.73,
+"ipca_acumulado_12m": 4.39
+},
+{
+"mes": "2026-05-01",
+"selic_meta_media": 14.5,
+"dolar_compra_medio": 4.9837,
+"ipca_mensal": 0.58,
+"igpm_mensal": 0.84,
+"ipca_acumulado_12m": 4.72
+},
+{
+"mes": "2026-06-01",
+"selic_meta_media": 14.39,
+"dolar_compra_medio": 5.1276,
+"ipca_mensal": 0.16,
+"igpm_mensal": -0.5,
+"ipca_acumulado_12m": 4.64
+},
+{
+"mes": "2026-07-01",
+"selic_meta_media": 14.25,
+"dolar_compra_medio": 5.1139,
+"ipca_mensal": 0.07,
+"igpm_mensal": -1.16,
+"ipca_acumulado_12m": 4.44
+},
+{
+"mes": "2026-08-01",
+"selic_meta_media": 14.04,
+"dolar_compra_medio": 5.1532,
+"ipca_mensal": -0.32,
+"igpm_mensal": -0.22,
+"ipca_acumulado_12m": 4.22
+},
+{
+"mes": "2026-09-01",
+"selic_meta_media": 13.88,
+"dolar_compra_medio": 5.1447,
+"ipca_mensal": 0.82,
+"igpm_mensal": 1.57,
+"ipca_acumulado_12m": 4.58
+},
+{
+"mes": "2026-10-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.1294,
+"ipca_mensal": 0.14,
+"igpm_mensal": 1.47,
+"ipca_acumulado_12m": 4.63
+},
+{
+"mes": "2026-11-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.6645,
+"ipca_mensal": 0.36,
+"igpm_mensal": 1.24,
+"ipca_acumulado_12m": 4.82
+},
+{
+"mes": "2026-12-01",
+"selic_meta_media": 13.75,
+"dolar_compra_medio": 5.6958,
+"ipca_mensal": null,
+"igpm_mensal": null,
+"ipca_acumulado_12m": null
+}
+],
+"erro_por_horizonte": {
+"IPCA": [
+{
+"horizonte_meses": 0,
+"meses": 60,
+"erro_medio": 0.016,
+"erro_absoluto_medio": 0.082,
+"pct_dentro_intervalo": 96.7
+},
+{
+"horizonte_meses": 1,
+"meses": 59,
+"erro_medio": 0.009,
+"erro_absoluto_medio": 0.167,
+"pct_dentro_intervalo": 88.1
+},
+{
+"horizonte_meses": 2,
+"meses": 58,
+"erro_medio": -0.007,
+"erro_absoluto_medio": 0.227,
+"pct_dentro_intervalo": 77.6
+},
+{
+"horizonte_meses": 3,
+"meses": 57,
+"erro_medio": 0.002,
+"erro_absoluto_medio": 0.246,
+"pct_dentro_intervalo": 75.4
+},
+{
+"horizonte_meses": 4,
+"meses": 56,
+"erro_medio": -0.009,
+"erro_absoluto_medio": 0.233,
+"pct_dentro_intervalo": 76.8
+},
+{
+"horizonte_meses": 5,
+"meses": 55,
+"erro_medio": -0.013,
+"erro_absoluto_medio": 0.233,
+"pct_dentro_intervalo": 76.4
+},
+{
+"horizonte_meses": 6,
+"meses": 54,
+"erro_medio": -0.02,
+"erro_absoluto_medio": 0.229,
+"pct_dentro_intervalo": 74.1
+},
+{
+"horizonte_meses": 7,
+"meses": 53,
+"erro_medio": -0.02,
+"erro_absoluto_medio": 0.218,
+"pct_dentro_intervalo": 79.2
+},
+{
+"horizonte_meses": 8,
+"meses": 52,
+"erro_medio": 0.004,
+"erro_absoluto_medio": 0.202,
+"pct_dentro_intervalo": 80.8
+},
+{
+"horizonte_meses": 9,
+"meses": 51,
+"erro_medio": 0.021,
+"erro_absoluto_medio": 0.193,
+"pct_dentro_intervalo": 76.5
+},
+{
+"horizonte_meses": 10,
+"meses": 50,
+"erro_medio": 0.038,
+"erro_absoluto_medio": 0.188,
+"pct_dentro_intervalo": 84.0
+},
+{
+"horizonte_meses": 11,
+"meses": 49,
+"erro_medio": 0.041,
+"erro_absoluto_medio": 0.189,
+"pct_dentro_intervalo": 91.8
+},
+{
+"horizonte_meses": 12,
+"meses": 48,
+"erro_medio": 0.047,
+"erro_absoluto_medio": 0.192,
+"pct_dentro_intervalo": 81.3
+}
+],
+"IGP-M": [
+{
+"horizonte_meses": 0,
+"meses": 60,
+"erro_medio": -0.084,
+"erro_absoluto_medio": 0.244,
+"pct_dentro_intervalo": 96.7
+},
+{
+"horizonte_meses": 1,
+"meses": 59,
+"erro_medio": -0.165,
+"erro_absoluto_medio": 0.641,
+"pct_dentro_intervalo": 62.7
+},
+{
+"horizonte_meses": 2,
+"meses": 58,
+"erro_medio": -0.201,
+"erro_absoluto_medio": 0.721,
+"pct_dentro_intervalo": 58.6
+},
+{
+"horizonte_meses": 3,
+"meses": 57,
+"erro_medio": -0.225,
+"erro_absoluto_medio": 0.728,
+"pct_dentro_intervalo": 47.4
+},
+{
+"horizonte_meses": 4,
+"meses": 56,
+"erro_medio": -0.246,
+"erro_absoluto_medio": 0.715,
+"pct_dentro_intervalo": 42.9
+},
+{
+"horizonte_meses": 5,
+"meses": 55,
+"erro_medio": -0.262,
+"erro_absoluto_medio": 0.699,
+"pct_dentro_intervalo": 43.6
+},
+{
+"horizonte_meses": 6,
+"meses": 54,
+"erro_medio": -0.266,
+"erro_absoluto_medio": 0.702,
+"pct_dentro_intervalo": 48.1
+},
+{
+"horizonte_meses": 7,
+"meses": 53,
+"erro_medio": -0.272,
+"erro_absoluto_medio": 0.705,
+"pct_dentro_intervalo": 49.1
+},
+{
+"horizonte_meses": 8,
+"meses": 52,
+"erro_medio": -0.266,
+"erro_absoluto_medio": 0.713,
+"pct_dentro_intervalo": 53.8
+},
+{
+"horizonte_meses": 9,
+"meses": 51,
+"erro_medio": -0.247,
+"erro_absoluto_medio": 0.706,
+"pct_dentro_intervalo": 49.0
+},
+{
+"horizonte_meses": 10,
+"meses": 50,
+"erro_medio": -0.216,
+"erro_absoluto_medio": 0.691,
+"pct_dentro_intervalo": 50.0
+},
+{
+"horizonte_meses": 11,
+"meses": 49,
+"erro_medio": -0.188,
+"erro_absoluto_medio": 0.674,
+"pct_dentro_intervalo": 51.0
+},
+{
+"horizonte_meses": 12,
+"meses": 48,
+"erro_medio": -0.16,
+"erro_absoluto_medio": 0.664,
+"pct_dentro_intervalo": 50.0
+}
+]
+}
+}

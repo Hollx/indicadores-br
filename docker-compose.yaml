@@ -115,6 +115,9 @@ services:
       AIRFLOW_URL: http://airflow-apiserver:8080
       GCP_PROJECT_ID: ${GCP_PROJECT_ID}
       GOOGLE_APPLICATION_CREDENTIALS: /secrets/sa-dashboard.json
+      # Assistente do Farol (opcional: sem chave, /api/agente responde "indisponível")
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AGENTE_ORCAMENTO_DIA_USD: ${AGENTE_ORCAMENTO_DIA_USD:-0.50}
     volumes:
       - ./dbt-artefatos:/artefatos:ro
       - farol-dados:/dados

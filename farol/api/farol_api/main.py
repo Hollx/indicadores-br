@@ -8,9 +8,14 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
 
+from .agente.ferramentas import Ferramentas
+from .agente.guardas import Limites
+from .agente.llm import ClienteDeepSeek
+from .agente.nucleo import Agente
 from .artefatos import ArtefatoAusente, LeitorArtefatos
 from .catalogo import montar_catalogo, montar_linhagem, resumir_cobertura
 from .dados import INDICADORES_FOCUS, DadosIndisponiveis, FonteGold
@@ -27,7 +32,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=os.environ.get("CORS_ORIGENS", "http://localhost:5173").split(","),
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST"],
 )
 
 
@@ -264,3 +269,68 @@ def dados_expectativas(indicador: str = "IPCA", gold: FonteGold = Depends(obter_
         "serie": _gold(gold.expectativas, indicador),
         "erro_por_horizonte": _gold(gold.erro_por_horizonte, indicador),
     }
+
+
+# --- assistente --------------------------------------------------------------------------------
+
+
+CAMPOS_FRESCOR = ("nome", "situacao", "ultimo_dado_em", "horas_desde_ultimo_dado")
+
+
+def _situacao_pipeline() -> dict[str, Any]:
+    resultado: dict[str, Any] = {}
+    try:
+        resultado["ultimas_execucoes"] = obter_airflow().execucoes(limite=5)
+    except AirflowIndisponivel:
+        resultado["ultimas_execucoes"] = "indisponível"
+    leitor = obter_leitor()
+    sources = _opcional(leitor, "sources.json")
+    if sources:
+        try:
+            frescor = resumir_frescor(sources, leitor.manifest(), datetime.now(UTC))
+            resultado["frescor_fontes"] = [
+                {k: f.get(k) for k in CAMPOS_FRESCOR} for f in frescor["fontes"]
+            ]
+        except ArtefatoAusente:
+            pass
+    return resultado
+
+
+def _catalogo_atual() -> list[dict[str, Any]]:
+    return montar_catalogo(obter_leitor().manifest())
+
+
+@lru_cache
+def obter_agente() -> Agente:
+    return Agente(
+        llm=ClienteDeepSeek(
+            os.environ.get("DEEPSEEK_API_KEY"),
+            modelo=os.environ.get("AGENTE_MODELO", "deepseek-flash"),
+        ),
+        ferramentas=Ferramentas(obter_gold(), _catalogo_atual, _situacao_pipeline),
+        limites=Limites(
+            os.environ.get("FAROL_DB", "farol.db"),
+            por_ip_hora=int(os.environ.get("AGENTE_POR_IP_HORA", "10")),
+            por_ip_dia=int(os.environ.get("AGENTE_POR_IP_DIA", "30")),
+            perguntas_dia=int(os.environ.get("AGENTE_PERGUNTAS_DIA", "300")),
+            orcamento_dia_usd=float(os.environ.get("AGENTE_ORCAMENTO_DIA_USD", "0.50")),
+        ),
+    )
+
+
+class Pergunta(BaseModel):
+    pergunta: str = Field(max_length=2000)
+
+
+def _ip(request: Request) -> str:
+    # Atrás do Cloudflare Tunnel; a API só escuta em 127.0.0.1, então o cabeçalho vem do Cloudflare.
+    direto = request.client.host if request.client else "?"
+    return request.headers.get("cf-connecting-ip") or direto
+
+
+@app.post("/agente/perguntar")
+def agente_perguntar(
+    corpo: Pergunta, request: Request, agente: Agente = Depends(obter_agente)
+) -> dict:
+    """Responde em texto a uma pergunta sobre o Farol. Sem histórico entre perguntas."""
+    return agente.responder(corpo.pergunta, _ip(request))

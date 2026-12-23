@@ -1,0 +1,45 @@
+name: avaliacao-agente
+
+# Roda o assistente de verdade contra casos com resposta conhecida. Só quando o código do
+# assistente ou os casos mudam (custa centavos, mas não precisa rodar em todo push).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "farol/api/farol_api/agente/**"
+      - "farol/api/avaliacao/**"
+  pull_request:
+    paths:
+      - "farol/api/farol_api/agente/**"
+      - "farol/api/avaliacao/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avaliacao-agente
+  cancel-in-progress: true
+
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: farol/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Avaliação (mínimo 85%)
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          if [ -z "$DEEPSEEK_API_KEY" ]; then
+            echo "::warning::DEEPSEEK_API_KEY não configurada; avaliação pulada"
+            exit 0
+          fi
+          python -m avaliacao.rodar --minimo 0.85
