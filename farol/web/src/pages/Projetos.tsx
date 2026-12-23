@@ -73,19 +73,16 @@ function Lista({ filtro }: { filtro: string | null }) {
       </nav>
       <a
         href={linkDoProjeto("farol", filtro)}
-        className="group relative isolate mt-8 mb-6 flex min-h-52 flex-col justify-end overflow-hidden rounded-xl bg-noite p-6 text-white no-underline md:min-h-60 md:p-8"
+        className="group mt-8 mb-5 flex flex-col gap-1.5 rounded-xl bg-luz p-6 text-noite no-underline md:p-9"
       >
-        <img
-          src="/fotos/farol-largo.webp"
-          alt=""
-          width={1990}
-          height={1240}
-          className="absolute inset-0 -z-10 size-full object-cover object-[90%_16%] transition-transform duration-500 group-hover:scale-[1.03]"
-        />
-        <span className="text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+        <span className="flex items-center gap-3 text-3xl leading-tight font-semibold tracking-tight md:text-5xl">
           Farol, ao vivo
+          <ArrowRightIcon
+            className="size-7 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5 md:size-9"
+            aria-hidden
+          />
         </span>
-        <span className="mt-1 max-w-[20ch] text-base leading-snug md:max-w-none md:text-lg">
+        <span className="text-base leading-snug md:text-xl">
           Pipeline aberto com Airflow, dbt e Terraform
         </span>
       </a>

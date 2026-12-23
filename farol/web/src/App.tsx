@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-import { MarcaFarol } from "./marca";
 import Inicio from "./pages/Inicio";
 import Pergunte from "./pages/Pergunte";
 import Projetos from "./pages/Projetos";
@@ -96,7 +95,6 @@ function Topo({ pagina }: { pagina: Chave }) {
         href="#/inicio"
         className="flex items-center gap-3 text-[17px] font-semibold text-white no-underline"
       >
-        <MarcaFarol />
         {pagina === "inicio" ? <span className="sr-only">Início</span> : "Diego Obara"}
       </a>
       <nav aria-label="Principal" className="ml-auto hidden gap-1 lg:flex">

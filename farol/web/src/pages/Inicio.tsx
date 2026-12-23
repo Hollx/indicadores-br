@@ -9,83 +9,80 @@ const TECNOLOGIAS = ["Python", "SQL", "BigQuery", "Airflow", "dbt", "Terraform",
 
 const botao =
   "inline-flex h-12 items-center gap-2 rounded-md px-5 text-base font-medium no-underline transition-colors active:scale-[0.98]";
+const secundario = `${botao} bg-white/12 text-white hover:bg-white/22`;
 
-/** Primeira tela: quem é, o que entrega, o Farol ao vivo e as tecnologias. Cabe sem rolar no computador. */
+const entrada = (atraso: number) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay: atraso, ease: [0.23, 1, 0.32, 1] as const },
+});
+
+/** Primeira tela: o nome, o que entrega, as tecnologias e o Farol ao vivo. Cabe sem rolar no computador. */
 export default function Inicio() {
   const luz = useSinal();
   return (
     <div className="flex min-h-[calc(100svh-4rem)] flex-col bg-noite text-white lg:min-h-svh">
-      <div className="relative isolate flex flex-1 flex-col overflow-hidden">
-        <motion.img
-          src="/fotos/farol-largo.webp"
-          alt="Farol aceso à noite, sob um céu estrelado"
-          width={1990}
-          height={1240}
-          fetchPriority="high"
-          className="h-56 w-full object-cover object-[82%_20%] md:h-96 lg:absolute lg:inset-0 lg:-z-10 lg:h-full lg:object-[82%_25%]"
-          initial={{ scale: 1.05 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 6, ease: "easeOut" }}
-        />
-        <nav
-          aria-label="Principal"
-          className="hidden gap-8 px-14 pt-8 text-base font-medium lg:flex xl:px-20 [&>a]:text-white [&>a]:no-underline [&>a:hover]:underline"
+      <nav
+        aria-label="Principal"
+        className="hidden gap-8 px-14 pt-8 text-base font-medium lg:flex xl:px-20 [&>a]:text-white [&>a]:no-underline [&>a:hover]:underline"
+      >
+        <a href="#/projetos">Projetos</a>
+        <a href={linkDoProjeto("farol", null)}>Farol ao vivo</a>
+        <a href={linkDoProjeto("trajetoria", null)}>Trajetória</a>
+        <a href="#/pergunte">Pergunte à IA</a>
+      </nav>
+
+      <div className="flex flex-1 flex-col justify-center gap-8 px-5 py-8 md:gap-12 md:px-14 md:py-10 xl:px-20">
+        <motion.h1
+          {...entrada(0)}
+          className="-ml-[0.05em] text-[clamp(3.6rem,min(15.4vw,31svh),17rem)] leading-[0.88] font-semibold tracking-[-0.045em]"
         >
-          <a href="#/projetos">Projetos</a>
-          <a href={linkDoProjeto("farol", null)}>Farol ao vivo</a>
-          <a href={linkDoProjeto("trajetoria", null)}>Trajetória</a>
-          <a href="#/pergunte">Pergunte à IA</a>
-        </nav>
-        <div className="flex flex-1 flex-col justify-center bg-noite px-5 py-8 lg:bg-transparent md:px-14 md:py-12 xl:px-20">
-          <h1 className="text-[44px] leading-none font-semibold tracking-tight md:text-7xl xl:text-[88px]">
-            {AUTOR.nome}
-          </h1>
-          <p className="mt-3 text-2xl text-luz md:text-3xl">{AUTOR.cargo}</p>
-          <p className="mt-5 max-w-[30ch] text-xl leading-snug md:text-2xl">{CHAMADA}</p>
-          <div className="mt-8 flex flex-wrap gap-2.5">
-            <a className={`${botao} bg-luz text-noite hover:bg-luz/90`} href="#/projetos">
-              Ver projetos
-              <ArrowRightIcon className="size-4" aria-hidden />
-            </a>
-            <a
-              className={`${botao} bg-[#24405c] text-white hover:bg-[#305476]`}
-              href={AUTOR.linkedin}
-              target="_blank"
-              rel="noreferrer"
-            >
-              LinkedIn
-            </a>
-            <a
-              className={`${botao} bg-[#24405c] text-white hover:bg-[#305476]`}
-              href={AUTOR.github}
-              target="_blank"
-              rel="noreferrer"
-            >
-              GitHub
-            </a>
-          </div>
+          {AUTOR.nome}
+        </motion.h1>
+        <div className="grid gap-x-16 gap-y-9 lg:grid-cols-2">
+          <motion.div {...entrada(0.12)}>
+            <p className="text-2xl text-luz md:text-3xl">{AUTOR.cargo}</p>
+            <p className="mt-3 max-w-[32ch] text-xl leading-snug md:text-2xl">{CHAMADA}</p>
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              <a className={`${botao} bg-white text-noite hover:bg-white/88`} href="#/projetos">
+                Ver projetos
+                <ArrowRightIcon className="size-4" aria-hidden />
+              </a>
+              <a className={secundario} href={AUTOR.linkedin} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+              <a className={secundario} href={AUTOR.github} target="_blank" rel="noreferrer">
+                GitHub
+              </a>
+            </div>
+          </motion.div>
+          <motion.ul
+            {...entrada(0.24)}
+            aria-label="Tecnologias"
+            className="flex max-w-[600px] flex-wrap content-start gap-x-7 gap-y-1 text-2xl leading-snug font-medium md:text-[32px]"
+          >
+            {TECNOLOGIAS.map((t) => (
+              <li key={t}>{t}</li>
+            ))}
+          </motion.ul>
         </div>
       </div>
 
-      <div className="grid gap-x-16 gap-y-8 px-5 pt-4 pb-10 md:px-14 md:pt-10 lg:grid-cols-2 xl:px-20">
-        <a href={linkDoProjeto("farol", null)} className="group block text-white no-underline">
-          <span className="flex items-center gap-3 text-3xl leading-tight font-semibold tracking-tight group-hover:underline md:text-4xl">
-            Farol, ao vivo
-            <ArrowRightIcon className="size-7 shrink-0 text-luz" aria-hidden />
-          </span>
-          <span className="mt-2 block min-h-14 max-w-[44ch] text-lg leading-snug" aria-live="polite">
-            {luz?.texto ?? "Meu pipeline aberto, com dados públicos todo dia."}
-          </span>
-        </a>
-        <ul
-          aria-label="Tecnologias"
-          className="flex max-w-[560px] flex-wrap content-start gap-x-7 gap-y-1.5 text-2xl leading-snug font-medium md:text-[28px]"
-        >
-          {TECNOLOGIAS.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-      </div>
+      <a
+        href={linkDoProjeto("farol", null)}
+        className="group grid gap-x-16 gap-y-1 bg-luz px-5 py-6 text-noite no-underline md:px-14 md:py-7 lg:grid-cols-2 lg:items-center xl:px-20"
+      >
+        <span className="flex items-center gap-3 text-3xl leading-tight font-semibold tracking-tight md:text-4xl">
+          Farol, ao vivo
+          <ArrowRightIcon
+            className="size-7 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5"
+            aria-hidden
+          />
+        </span>
+        <span className="min-h-12 text-lg leading-snug lg:min-h-0" aria-live="polite">
+          {luz?.texto ?? "Meu pipeline aberto, com dados públicos todo dia."}
+        </span>
+      </a>
     </div>
   );
 }
