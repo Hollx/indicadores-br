@@ -5,10 +5,10 @@ import { AUTOR, CHAMADA } from "../conteudo/autor";
 import { useSinal } from "../farol-ao-vivo";
 import { linkDoProjeto } from "../rota";
 
-const TECNOLOGIAS = ["Python", "SQL", "BigQuery", "Airflow", "dbt", "Terraform", "NiFi", "CI/CD"];
+const TECNOLOGIAS = ["BigQuery", "SQL", "Python", "Airflow", "dbt", "Terraform"];
 
 const botao =
-  "inline-flex h-12 items-center gap-2 rounded-md px-5 text-base font-medium no-underline transition-colors active:scale-[0.98]";
+  "inline-flex h-12 items-center gap-2 rounded-md px-3.5 text-[15px] sm:px-5 sm:text-base font-medium no-underline transition-colors active:scale-[0.98]";
 const secundario = `${botao} bg-white/12 text-white hover:bg-white/22`;
 
 const entrada = (atraso: number) => ({
@@ -39,33 +39,25 @@ export default function Inicio() {
         >
           {AUTOR.nome}
         </motion.h1>
-        <div className="grid gap-x-16 gap-y-9 lg:grid-cols-2">
-          <motion.div {...entrada(0.12)}>
-            <p className="text-2xl text-luz md:text-3xl">{AUTOR.cargo}</p>
-            <p className="mt-3 max-w-[32ch] text-xl leading-snug md:text-2xl">{CHAMADA}</p>
-            <div className="mt-7 flex flex-wrap gap-2.5">
-              <a className={`${botao} bg-white text-noite hover:bg-white/88`} href="#/projetos">
-                Ver projetos
-                <ArrowRightIcon className="size-4" aria-hidden />
-              </a>
-              <a className={secundario} href={AUTOR.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a className={secundario} href={AUTOR.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-            </div>
-          </motion.div>
-          <motion.ul
-            {...entrada(0.24)}
-            aria-label="Tecnologias"
-            className="flex max-w-[600px] flex-wrap content-start gap-x-7 gap-y-1 text-2xl leading-snug font-medium md:text-[32px]"
-          >
-            {TECNOLOGIAS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </motion.ul>
-        </div>
+        <motion.div {...entrada(0.12)}>
+          <p className="text-2xl text-luz md:text-3xl">{AUTOR.cargo}</p>
+          <p className="mt-3 max-w-[32ch] text-xl leading-snug md:text-2xl">{CHAMADA}</p>
+          <p className="mt-6 text-[clamp(13px,3.75vw,16px)] whitespace-nowrap md:text-[19px]">
+            {TECNOLOGIAS.join(" • ")}
+          </p>
+          <div className="mt-7 flex flex-wrap gap-2 sm:gap-2.5">
+            <a className={`${botao} bg-white text-noite hover:bg-white/88`} href="#/projetos">
+              Ver projetos
+              <ArrowRightIcon className="size-4" aria-hidden />
+            </a>
+            <a className={secundario} href={AUTOR.linkedin} target="_blank" rel="noreferrer">
+              LinkedIn
+            </a>
+            <a className={secundario} href={AUTOR.github} target="_blank" rel="noreferrer">
+              GitHub
+            </a>
+          </div>
+        </motion.div>
       </div>
 
       <a
