@@ -7,15 +7,13 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
-import { useApi } from "./api";
-import { Status, quando } from "./componentes";
-import { Filtros, Perfil } from "./lateral";
+import { Contatos, Filtros, Perfil } from "./lateral";
 import { MarcaFarol } from "./marca";
 import Bancada from "./pages/Bancada";
+import Inicio from "./pages/Inicio";
 import Pergunte from "./pages/Pergunte";
 import { useRota } from "./rota";
 import { aplicar, useTema } from "./tema";
-import type { PainelEtapas } from "./tipos";
 
 // As telas do Farol carregam só quando abertas: a primeira visita baixa menos.
 const Catalogo = lazy(() => import("./pages/Catalogo"));
@@ -27,7 +25,8 @@ const Qualidade = lazy(() => import("./pages/Qualidade"));
 type Pagina = { titulo: string; farol?: true; componente: ComponentType };
 
 const PAGINAS = {
-  inicio: { titulo: "Projetos", componente: Bancada },
+  inicio: { titulo: "Início", componente: Inicio },
+  projetos: { titulo: "Projetos", componente: Bancada },
   pergunte: { titulo: "Pergunte", componente: Pergunte },
   indicadores: { titulo: "Indicadores", farol: true, componente: Indicadores },
   execucoes: { titulo: "Execuções", farol: true, componente: Monitoramento },
@@ -41,8 +40,8 @@ type Chave = keyof typeof PAGINAS;
 // Endereços antigos continuam funcionando.
 const APELIDOS: Record<string, Chave> = {
   painel: "inicio",
-  // "#/experiencia?caso=dam" abre o projeto na página inicial.
-  experiencia: "inicio",
+  // "#/experiencia?caso=dam" abre o projeto.
+  experiencia: "projetos",
   monitoramento: "execucoes",
   governanca: "catalogo",
 };
@@ -70,7 +69,8 @@ function BotaoTema({ className }: { className?: string }) {
 }
 
 const LINKS_DO_MENU: { href: string; titulo: string; chave: Chave }[] = [
-  { href: "#/inicio", titulo: "Projetos", chave: "inicio" },
+  { href: "#/inicio", titulo: "Início", chave: "inicio" },
+  { href: "#/projetos", titulo: "Projetos", chave: "projetos" },
   { href: "#/pergunte", titulo: "Pergunte à IA", chave: "pergunte" },
   ...TELAS_DO_FAROL.map((c) => ({ href: `#/${c}`, titulo: PAGINAS[c].titulo, chave: c })),
 ];
@@ -124,12 +124,10 @@ function Topo({ pagina }: { pagina: Chave }) {
   );
 }
 
-/** Computador: perfil, filtros e o Farol, sempre à vista em qualquer página. */
+/** Computador, fora da tela inicial: nome, filtros e contato. */
 function Lateral({ pagina }: { pagina: Chave }) {
   const { parametros } = useRota();
-  const naBancada = pagina === "inicio";
-  const { dados } = useApi<PainelEtapas>("/etapas");
-  const execucao = dados?.execucao_airflow;
+  const naBancada = pagina === "projetos";
   return (
     <aside
       aria-label="Perfil"
@@ -141,25 +139,12 @@ function Lateral({ pagina }: { pagina: Chave }) {
         </a>
         <BotaoTema className="border-white/20 bg-transparent text-white hover:bg-white/10" />
       </div>
-      <Perfil titulo={naBancada ? "h1" : "p"} />
+      <Perfil />
       <Filtros
         filtro={naBancada ? parametros.get("filtro") : "nenhum"}
         caso={naBancada ? parametros.get("caso") : null}
       />
-      <a
-        href="#/execucoes"
-        className="mt-auto block rounded-lg bg-white/10 p-4 text-white no-underline transition-colors hover:bg-white/18"
-      >
-        <span className="flex items-center justify-between gap-3 font-semibold">
-          Farol ao vivo
-          {execucao && <Status situacao={execucao.situacao} />}
-        </span>
-        <span className="mt-1 block text-[15px] leading-snug">
-          {execucao
-            ? `Última execução ${quando(execucao.inicio ?? execucao.agendada_para)}`
-            : "Pipeline com dados públicos, todo dia"}
-        </span>
-      </a>
+      <Contatos />
     </aside>
   );
 }
@@ -190,8 +175,10 @@ function BarraDoFarol({ pagina }: { pagina: Chave }) {
 }
 
 export default function App() {
-  const { caminho } = useRota();
-  const pagina = chaveDe(caminho);
+  const { caminho, parametros } = useRota();
+  // "#/inicio?caso=dam" já foi o endereço dos projetos.
+  const antigo = caminho === "inicio" && (parametros.has("caso") || parametros.has("filtro"));
+  const pagina = antigo ? "projetos" : chaveDe(caminho);
   const { titulo, componente: Componente } = PAGINAS[pagina];
   const noFarol = "farol" in PAGINAS[pagina];
 
@@ -202,9 +189,15 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-svh bg-background text-base lg:grid lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[310px_minmax(0,1fr)]">
+      <div
+        className={cn(
+          "min-h-svh bg-background text-base",
+          pagina !== "inicio" &&
+            "lg:grid lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]",
+        )}
+      >
         <Topo pagina={pagina} />
-        <Lateral pagina={pagina} />
+        {pagina !== "inicio" && <Lateral pagina={pagina} />}
         <div className="min-w-0">
           {noFarol && <BarraDoFarol pagina={pagina} />}
           <main>

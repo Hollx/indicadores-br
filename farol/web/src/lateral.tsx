@@ -1,32 +1,31 @@
 import { cn } from "@/lib/utils";
 
-import { AUTOR, CASOS, CHAMADA, FILTROS } from "./conteudo/autor";
+import { AUTOR, CASOS, FILTROS } from "./conteudo/autor";
 import { linkDaBancada } from "./rota";
 
-/** Quem é, o que faz e como falar. O nome é o h1 na página inicial. */
-export function Perfil({ titulo: Titulo }: { titulo: "h1" | "p" }) {
-  const botao =
-    "inline-flex h-11 items-center rounded-md px-4 text-[15px] font-medium no-underline transition-colors active:scale-[0.98]";
-  const claro = cn(botao, "lg:flex-1 lg:justify-center bg-white/14 text-white hover:bg-white/24");
+/** Nome e cargo, com volta para a tela inicial. */
+export function Perfil() {
   return (
-    <div>
-      <Titulo className="text-[32px] leading-[1.08] font-semibold tracking-tight">{AUTOR.nome}</Titulo>
-      <p className="mt-1 text-lg text-luz">{AUTOR.cargo}</p>
-      <p className="mt-4 text-base leading-relaxed">{CHAMADA}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <a
-          className={cn(botao, "bg-luz text-noite hover:bg-luz/90 lg:w-full lg:justify-center")}
-          href="#/pergunte"
-        >
-          Pergunte à IA
-        </a>
-        <a className={claro} href={AUTOR.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn
-        </a>
-        <a className={claro} href={AUTOR.github} target="_blank" rel="noreferrer">
-          GitHub
-        </a>
-      </div>
+    <a href="#/inicio" className="block text-white no-underline">
+      <span className="block text-[28px] leading-[1.08] font-semibold tracking-tight">{AUTOR.nome}</span>
+      <span className="mt-1 block text-[17px] text-luz">{AUTOR.cargo}</span>
+    </a>
+  );
+}
+
+export function Contatos() {
+  const link = "py-1.5 text-white/85 underline-offset-4 hover:text-white";
+  return (
+    <div className="mt-auto flex flex-col text-[15px]">
+      <a className={link} href="#/pergunte">
+        Pergunte à IA
+      </a>
+      <a className={link} href={AUTOR.linkedin} target="_blank" rel="noreferrer">
+        LinkedIn
+      </a>
+      <a className={link} href={AUTOR.github} target="_blank" rel="noreferrer">
+        GitHub
+      </a>
     </div>
   );
 }
@@ -57,7 +56,7 @@ export function Filtros({ filtro, caso }: { filtro: string | null; caso: string 
                 )}
               >
                 {o.titulo}
-                <span className="tabular-nums">{o.total}</span>
+                <span className="tabular-nums opacity-70">{o.total}</span>
               </a>
             </li>
           );

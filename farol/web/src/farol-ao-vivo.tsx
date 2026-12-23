@@ -4,11 +4,10 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { useApi } from "./api";
-import { Cartao, Cartoes, Indisponivel, Status, quando } from "./componentes";
+import { Indisponivel, Status, quando } from "./componentes";
 import { REPOSITORIO } from "./conteudo/autor";
-import { Termo } from "./glossario";
-import { data, formatarNumero, rotuloMes } from "./graficos/escalas";
-import type { Etapa, ExecucaoDbt, LinhaIndicadores, PainelEtapas, Resumo } from "./tipos";
+import { formatarNumero } from "./graficos/escalas";
+import type { Etapa, ExecucaoDbt, PainelEtapas, Resumo } from "./tipos";
 
 /** A pergunta que cada parada da rota responde, em linguagem simples. */
 const PERGUNTA_DA_ETAPA: Record<string, string> = {
@@ -37,8 +36,7 @@ function Rota({ etapas }: { etapas: Etapa[] }) {
             <motion.div
               className={cn("h-full origin-left", FUNDO_ETAPA[e.situacao] ?? "bg-[var(--chart-cinza)]")}
               initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              viewport={{ once: true }}
+              animate={{ scaleX: 1 }}
               transition={{ duration: 0.45, delay: i * 0.18, ease: "easeOut" }}
             />
           </div>
@@ -47,78 +45,9 @@ function Rota({ etapas }: { etapas: Etapa[] }) {
             <Status situacao={e.situacao} />
           </div>
           <p className="mt-1.5 text-base">{PERGUNTA_DA_ETAPA[e.id] ?? e.descricao}</p>
-          <ul className="mt-3 flex flex-col gap-1 text-[15px] text-muted-foreground">
-            {(e.detalhes.length ? e.detalhes.slice(0, 3) : ["Sem informação"]).map((d) => (
-              <li key={d} className="[overflow-wrap:anywhere]">
-                {d}
-              </li>
-            ))}
-          </ul>
         </li>
       ))}
     </ol>
-  );
-}
-
-function ultimo(linhas: LinhaIndicadores[], campo: keyof LinhaIndicadores) {
-  for (let i = linhas.length - 1; i >= 0; i--) {
-    const v = linhas[i][campo];
-    if (typeof v === "number") return { valor: v, mes: linhas[i].mes };
-  }
-  return { valor: null, mes: null };
-}
-
-function Hoje() {
-  const { dados, erro, carregando } = useApi<LinhaIndicadores[]>("/dados/indicadores");
-  if (carregando) return <p className="estado">Carregando…</p>;
-  if (erro || !dados) return <Indisponivel erro={erro} oQue="O resumo dos indicadores" />;
-  const selic = ultimo(dados, "selic_meta_media");
-  const ipca = ultimo(dados, "ipca_acumulado_12m");
-  const dolar = ultimo(dados, "dolar_compra_medio");
-  const juro = selic.valor !== null && ipca.valor !== null ? selic.valor - ipca.valor : null;
-  const mes = (m: string | null) => (m ? rotuloMes(data(m)) : "—");
-  return (
-    <Cartoes>
-      <Cartao
-        rotulo={<Termo id="selic">Juros (Selic)</Termo>}
-        valor={
-          <>
-            {formatarNumero(selic.valor)}
-            <small>% ao ano</small>
-          </>
-        }
-        detalhe={`média de ${mes(selic.mes)}`}
-      />
-      <Cartao
-        rotulo={<Termo id="ipca">Inflação em 12 meses</Termo>}
-        valor={
-          <>
-            {formatarNumero(ipca.valor)}
-            <small>%</small>
-          </>
-        }
-        detalhe={`IPCA até ${mes(ipca.mes)}`}
-      />
-      <Cartao
-        rotulo="Juro real"
-        valor={
-          <>
-            {formatarNumero(juro)}
-            <small>p.p.</small>
-          </>
-        }
-        detalhe="Selic menos a inflação de 12 meses"
-      />
-      <Cartao
-        rotulo="Dólar"
-        valor={
-          <>
-            <small>R$</small> {formatarNumero(dolar.valor)}
-          </>
-        }
-        detalhe={`média de ${mes(dolar.mes)}`}
-      />
-    </Cartoes>
   );
 }
 
@@ -148,19 +77,22 @@ function sinal(painel: PainelEtapas | null, execucao: ExecucaoDbt | null) {
 }
 
 const TELAS = [
-  { href: "#/indicadores", titulo: "Gráficos" },
-  { href: "#/execucoes", titulo: "Execuções" },
-  { href: "#/qualidade", titulo: "Testes de qualidade" },
-  { href: "#/catalogo", titulo: "Catálogo" },
-  { href: "#/linhagem", titulo: "Linhagem" },
+  { href: "#/indicadores", titulo: "Ver os gráficos" },
+  { href: "#/execucoes", titulo: "Ver as execuções" },
 ];
 
-/** O Farol como projeto em destaque: o estado do pipeline agora, os números de hoje e como foi feito. */
-export function FarolAoVivo() {
+/** O estado do pipeline em uma frase. Nulo enquanto carrega ou sem resposta da API. */
+export function useSinal() {
   const painel = useApi<PainelEtapas>("/etapas");
   const execucao = useApi<ExecucaoDbt>("/qualidade/execucao");
+  return sinal(painel.dados, execucao.dados);
+}
+
+/** O Farol como projeto em destaque: o estado do pipeline agora e como foi feito. */
+export function FarolAoVivo() {
+  const painel = useApi<PainelEtapas>("/etapas");
   const resumo = useApi<Resumo>("/governanca/resumo");
-  const luz = sinal(painel.dados, execucao.dados);
+  const luz = useSinal();
   const h3 = "text-2xl font-semibold tracking-tight";
 
   return (
@@ -223,15 +155,8 @@ export function FarolAoVivo() {
         {painel.erro ? (
           <Indisponivel erro={painel.erro} oQue="A situação do pipeline" />
         ) : (
-          <div className="min-h-[420px]">{painel.dados && <Rota etapas={painel.dados.etapas} />}</div>
+          <div className="min-h-[260px]">{painel.dados && <Rota etapas={painel.dados.etapas} />}</div>
         )}
-      </section>
-
-      <section className="mt-12" aria-labelledby="hoje-titulo">
-        <h3 id="hoje-titulo" className={h3}>
-          A economia hoje
-        </h3>
-        <Hoje />
       </section>
 
       <section className="mt-12" aria-labelledby="pilha-titulo">

@@ -15,7 +15,7 @@ import {
   type Destaque,
 } from "../conteudo/autor";
 import { FarolAoVivo } from "../farol-ao-vivo";
-import { Filtros, Perfil } from "../lateral";
+import { Filtros } from "../lateral";
 import { DesenhoDaMedida } from "../medida";
 import { linkDaBancada, useRota } from "../rota";
 
@@ -38,10 +38,11 @@ function ItemCaso({ id, ativo, filtro }: { id: string; ativo: boolean; filtro: s
           ativo && "lg:bg-background lg:hover:bg-background",
         )}
       >
-        <span className="block text-[26px] leading-tight font-semibold tracking-tight">{n.numero}</span>
-        <span className="block text-sm text-muted-foreground">{n.unidade}</span>
-        <span className="mt-1 block leading-snug font-medium">
+        <span className="block text-[17px] leading-snug font-semibold">
           {DESTAQUE.get(id)?.titulo ?? PORID.get(id)!.titulo}
+        </span>
+        <span className="mt-0.5 block text-[15px] leading-snug text-muted-foreground">
+          {n.numero} {n.unidade}
         </span>
       </a>
     </li>
@@ -56,9 +57,9 @@ function Lista({ atual, filtro }: { atual: string; filtro: string | null }) {
   const outros = itens(OUTROS);
   return (
     <nav aria-label="Projetos">
-      <h2 className="px-4 text-xl font-semibold tracking-tight">
-        {escolhido ? escolhido.titulo : "Projetos em destaque"}
-      </h2>
+      <h1 className="px-4 text-2xl font-semibold tracking-tight">
+        {escolhido ? escolhido.titulo : "Projetos"}
+      </h1>
       <a
         href={linkDaBancada("farol", filtro)}
         aria-current={atual === "farol" ? "true" : undefined}
@@ -75,7 +76,7 @@ function Lista({ atual, filtro }: { atual: string; filtro: string | null }) {
           className="absolute inset-0 -z-10 size-full object-cover object-[90%_24%] transition-transform duration-500 group-hover:scale-105"
         />
         <span className="text-[26px] leading-tight font-semibold tracking-tight">Farol, ao vivo</span>
-        <span className="max-w-[24ch] text-[15px] lg:max-w-[17ch] xl:max-w-[24ch] leading-snug">
+        <span className="max-w-[24ch] text-[15px] lg:max-w-[17ch] leading-snug">
           Pipeline aberto com Airflow, dbt, BigQuery e Terraform
         </span>
       </a>
@@ -193,7 +194,7 @@ function Trajetoria() {
   );
 }
 
-/** Página inicial: a lista de projetos e o projeto aberto ao lado. No celular, um de cada vez. */
+/** Projetos: a lista de projetos e o projeto aberto ao lado. No celular, um de cada vez. */
 export default function Bancada() {
   const { caminho, parametros } = useRota();
   const filtro = FILTROS.some((f) => f.chave === parametros.get("filtro")) ? parametros.get("filtro") : null;
@@ -209,18 +210,15 @@ export default function Bancada() {
   }, [aberto]);
 
   return (
-    <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[minmax(320px,400px)_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[minmax(300px,360px)_minmax(0,1fr)]">
       <div
         className={cn(
           "bg-ground lg:sticky lg:top-0 lg:block lg:h-svh lg:overflow-y-auto lg:[scrollbar-width:thin]",
           aberto && "hidden",
         )}
       >
-        <div className="bg-noite px-5 pt-3 pb-7 text-white lg:hidden">
-          <Perfil titulo="h1" />
-          <div className="mt-6">
-            <Filtros filtro={filtro} caso={null} />
-          </div>
+        <div className="bg-noite px-5 pt-3 pb-6 text-white lg:hidden">
+          <Filtros filtro={filtro} caso={null} />
         </div>
         <div className="px-3 pt-7 pb-10">
           <Lista atual={atual} filtro={filtro} />
