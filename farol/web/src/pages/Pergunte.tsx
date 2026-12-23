@@ -43,6 +43,10 @@ export default function Pergunte() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pergunta: limpa.slice(0, MAXIMO) }),
       });
+      if (r.status === 429) {
+        setErro("Muitas perguntas seguidas. Espere um minuto e tente de novo.");
+        return;
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       setResposta((await r.json()) as Resposta);
     } catch {
