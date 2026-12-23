@@ -27,8 +27,8 @@ COLUNAS = {
 
 # Lugares do site que o assistente pode indicar. Links saem só daqui, nunca do texto do modelo.
 PAGINAS_SITE = {
-    "inicio": ("Visão geral do Farol", "#/inicio"),
-    "experiencia": ("Experiência do Diego", "#/experiencia"),
+    "inicio": ("Farol ao vivo e lista de projetos", "#/inicio"),
+    "experiencia": ("Trajetória e formação do Diego", "#/experiencia"),
     "indicadores": ("Indicadores econômicos", "#/indicadores"),
     "execucoes": ("Execuções do pipeline", "#/execucoes"),
     "qualidade": ("Qualidade dos dados", "#/qualidade"),

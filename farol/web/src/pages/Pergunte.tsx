@@ -12,13 +12,13 @@ const SUGESTOES = [
 
 export default function Pergunte() {
   return (
-    <div className="mx-auto max-w-[1360px] px-5 pt-12 pb-24 md:px-8 md:pt-16">
+    <div className="max-w-[1360px] px-5 pt-10 pb-24 lg:px-10">
       <TituloTela
         grande
         titulo="Pergunte à IA"
         achado="Pergunte sobre a minha experiência, os projetos, as ferramentas ou os dados do Farol. A resposta mostra em que página do site ver mais."
       />
-      <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-10 grid gap-12 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Conversa" className="min-w-0 rounded-xl bg-ground p-5 md:p-8">
           <Assistente sugestoes={SUGESTOES} />
         </section>

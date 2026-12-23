@@ -11,3 +11,12 @@ export function useRota() {
   const [caminho, busca = ""] = hash.replace(/^#\/?/, "").split("?");
   return { hash, caminho, parametros: new URLSearchParams(busca) };
 }
+
+/** Endereço da página inicial com um projeto aberto e um filtro: cada estado tem link e volta no navegador. */
+export function linkDaBancada(caso: string | null, filtro: string | null) {
+  const busca = new URLSearchParams();
+  if (caso) busca.set("caso", caso);
+  if (filtro) busca.set("filtro", filtro);
+  const texto = busca.toString();
+  return `#/inicio${texto ? `?${texto}` : ""}`;
+}

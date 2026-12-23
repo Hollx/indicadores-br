@@ -479,3 +479,42 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
     ],
   },
 ];
+
+/** Número curto dos casos que não estão em DESTAQUES. */
+export const NUMEROS_OUTROS: Record<string, { numero: string; unidade: string }> = {
+  migracao: { numero: "99,97%", unidade: "das linhas idênticas ao legado" },
+  dam: { numero: "146.536", unidade: "arquivos iguais à origem, nenhum faltando" },
+  join: { numero: "1.546 de 1.547", unidade: "processos de volta ao relatório" },
+  acentos: { numero: "22.940", unidade: "textos corrigidos sem tirar o relatório do ar" },
+  permissoes: { numero: "22.991", unidade: "vínculos de acesso criados com prova antes" },
+  glpi: { numero: "Todo dia", unidade: "inventário no painel, sem extração manual" },
+};
+
+/** O que as vagas mais pedem. "farol" é o projeto aberto deste site. */
+export const FILTROS: { chave: string; titulo: string; casos: string[] }[] = [
+  {
+    chave: "cloud",
+    titulo: "Cloud e BigQuery",
+    casos: [
+      "farol",
+      "materializacao",
+      "cdc-silver",
+      "relatorio-unificado",
+      "painel-status",
+      "ci-views",
+      "migracao",
+    ],
+  },
+  {
+    chave: "etl",
+    titulo: "ETL e ELT",
+    casos: ["farol", "cdc-silver", "relatorio-unificado", "onboarding", "migracao", "dam", "acentos", "glpi"],
+  },
+  { chave: "dbt-terraform", titulo: "dbt, Terraform e CI/CD", casos: ["farol", "ci-views"] },
+  {
+    chave: "automacao",
+    titulo: "Automação",
+    casos: ["farol", "onboarding", "ci-views", "permissoes", "glpi"],
+  },
+  { chave: "ia", titulo: "IA em produção", casos: ["farol", "assistente"] },
+];
