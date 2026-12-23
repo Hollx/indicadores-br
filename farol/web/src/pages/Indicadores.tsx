@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { useApi } from "../api";
-import { Cartao, Indisponivel, Painel, TituloTela } from "../componentes";
+import { Cartao, Cartoes, Indisponivel, Painel, TituloTela } from "../componentes";
 import { Explica, Termo } from "../glossario";
 import GraficoBarras from "../graficos/GraficoBarras";
 import GraficoLinhas from "../graficos/GraficoLinhas";
@@ -27,7 +27,7 @@ function SerieHistorica({ dados }: { dados: LinhaIndicadores[] }) {
 
   return (
     <>
-      <div className="cartoes">
+      <Cartoes>
         <Cartao
           rotulo={<Termo id="selic">Juros (Selic)</Termo>}
           valor={
@@ -77,7 +77,7 @@ function SerieHistorica({ dados }: { dados: LinhaIndicadores[] }) {
           }
           detalhe={`média de ${mesDe(dolar.mes)}`}
         />
-      </div>
+      </Cartoes>
 
       <div className="grade-2">
         <Painel
@@ -181,8 +181,8 @@ function ExpectativaRealizado() {
   );
 
   return (
-    <section className="secao" aria-labelledby="focus-titulo">
-      <div className="secao-topo">
+    <section className="mt-12" aria-labelledby="focus-titulo">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3 [&_h2]:text-2xl [&_h2]:tracking-tight">
         <h2 id="focus-titulo">O mercado acerta a inflação?</h2>
       </div>
       <p className="nota">

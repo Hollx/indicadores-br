@@ -1,6 +1,16 @@
 import { useMemo, useState } from "react";
 
-import { Cartao, Indisponivel, Painel, Status, TituloTela, dataHora, duracao, quando } from "../componentes";
+import {
+  Cartao,
+  Cartoes,
+  Indisponivel,
+  Painel,
+  Status,
+  TituloTela,
+  dataHora,
+  duracao,
+  quando,
+} from "../componentes";
 import { Explica, Termo } from "../glossario";
 import { useApi } from "../api";
 import GraficoBarras from "../graficos/GraficoBarras";
@@ -59,7 +69,7 @@ function UltimaExecucao() {
 
   return (
     <>
-      <div className="cartoes">
+      <Cartoes>
         <Cartao
           rotulo="Última verificação"
           valor={quando(dados.gerado_em)}
@@ -80,7 +90,7 @@ function UltimaExecucao() {
           valor={String(modelos.filter((m) => m.situacao === "ok").length)}
           detalhe={`de ${modelos.length}, na mesma execução`}
         />
-      </div>
+      </Cartoes>
 
       <Painel
         titulo="As regras, uma a uma"

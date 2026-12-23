@@ -137,7 +137,7 @@ export default function GraficoLinhas({
               key={d.getTime()}
               x={escX(d.getTime())}
               y={alturaUtil + 18}
-              textAnchor="middle"
+              textAnchor={escX(d.getTime()) > larguraUtil - 20 ? "end" : "middle"}
               className="rotulo-eixo"
             >
               {rotuloMes(d)}

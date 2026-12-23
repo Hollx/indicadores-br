@@ -1,103 +1,128 @@
-import { useState } from "react";
+import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { TituloTela } from "../componentes";
-import { AUTOR, CARGOS, CASOS, FORMACAO, type Caso, type Ganho } from "../conteudo/autor";
+import { AUTOR, CARGOS, CASOS, DESTAQUES, FORMACAO, type Caso, type Destaque } from "../conteudo/autor";
 import { Explica } from "../glossario";
-import { IconeExterno } from "../icones";
+import { DesenhoDaMedida } from "../medida";
+import { Surge } from "../movimento";
+import { useRota } from "../rota";
 
-const ROTULO_GANHO: Record<Ganho, string> = {
-  custo: "Custo",
-  velocidade: "Velocidade",
-  qualidade: "Qualidade",
-  escala: "Escala",
-};
+const PORID = new Map(CASOS.map((c) => [c.id, c]));
+const IDS_DESTAQUE = new Set(DESTAQUES.flatMap((d) => d.itens.map((i) => i.caso)));
+const OUTROS = CASOS.filter((c) => !IDS_DESTAQUE.has(c.id));
 
-function CasoLinha({ caso, aberto, alternar }: { caso: Caso; aberto: boolean; alternar: () => void }) {
+function Feito({ caso }: { caso: Caso }) {
+  const externo = caso.noFarol?.href.startsWith("http");
   return (
-    <article className="caso" id={`caso-${caso.id}`} aria-labelledby={`caso-${caso.id}-titulo`}>
-      <div className="caso-cabeca">
-        {caso.fase && <span className="selo caso-fase">{caso.fase}</span>}
-        <h3 id={`caso-${caso.id}-titulo`}>
-          <button
-            type="button"
-            className="caso-botao"
-            aria-expanded={aberto}
-            aria-controls={`caso-${caso.id}-corpo`}
-            onClick={alternar}
-          >
-            <span>{caso.titulo}</span>
-            <span className="caso-seta" aria-hidden="true">
-              {aberto ? "−" : "+"}
-            </span>
-          </button>
-        </h3>
-        <p className="caso-resultado-curto">{caso.resultado}</p>
-      </div>
-      {aberto && (
-        <div className="caso-corpo" id={`caso-${caso.id}-corpo`}>
-          <p className="caso-problema">
-            <strong>O desafio:</strong> {caso.problema}
-          </p>
-          <h4>O que eu fiz</h4>
-          <ul>
-            {caso.feito.map((f) => (
-              <li key={f}>{f}</li>
-            ))}
-          </ul>
-          <ul className="caso-ferramentas" aria-label="Ferramentas">
-            {caso.ferramentas.map((f) => (
-              <li key={f} className="selo">
-                {f}
-              </li>
-            ))}
-          </ul>
-          {caso.noFarol && (
-            <a
-              className="caso-farol"
-              href={caso.noFarol.href}
-              {...(caso.noFarol.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-            >
-              {caso.noFarol.texto} →
-            </a>
-          )}
-        </div>
+    <div className="max-w-[72ch] text-base leading-relaxed">
+      <ul className="flex list-disc flex-col gap-2 pl-5">
+        {caso.feito.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      <p className="mt-4">
+        <strong className="font-semibold">Resultado: </strong>
+        {caso.resultado}
+      </p>
+      <p className="mt-4 text-muted-foreground">{caso.ferramentas.join(", ")}</p>
+      {caso.noFarol && (
+        <a
+          className="mt-4 inline-flex items-center gap-1.5 font-medium text-primary"
+          href={caso.noFarol.href}
+          {...(externo ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {caso.noFarol.texto}
+          <ArrowRightIcon className="size-4 shrink-0" aria-hidden />
+        </a>
       )}
+    </div>
+  );
+}
+
+type Abertura = { abertos: string[]; mudar: (v: string[]) => void };
+
+function CasoEmDestaque({
+  destaque,
+  invertido,
+  abertos,
+  mudar,
+}: { destaque: Destaque; invertido: boolean } & Abertura) {
+  const caso = PORID.get(destaque.caso)!;
+  return (
+    <article id={`caso-${caso.id}`} className="scroll-mt-24 rounded-xl bg-ground p-6 md:p-10">
+      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <Surge className={cn(invertido && "lg:order-2")}>
+          <h3 className="text-2xl leading-snug font-semibold tracking-tight text-balance md:text-[28px]">
+            {destaque.titulo}
+          </h3>
+          <p className="mt-6 text-5xl leading-none font-semibold tracking-tight tabular-nums md:text-7xl">
+            {destaque.numero}
+          </p>
+          <p className="mt-3 text-lg">{destaque.unidade}</p>
+          <p className="mt-6 max-w-[56ch] text-base leading-relaxed">{caso.problema}</p>
+        </Surge>
+        <DesenhoDaMedida medida={destaque.medida} />
+      </div>
+      <Accordion type="multiple" value={abertos} onValueChange={mudar} className="mt-6">
+        <AccordionItem value={caso.id}>
+          <AccordionTrigger className="w-fit flex-none items-center gap-2 text-base text-primary">
+            O que eu fiz
+          </AccordionTrigger>
+          <AccordionContent>
+            <Feito caso={caso} />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </article>
   );
 }
 
 export default function Experiencia() {
-  const [abertos, setAbertos] = useState<Set<string>>(() => new Set());
+  const { hash, parametros } = useRota();
+  const pedido = parametros.get("caso");
+  const [abertos, setAbertos] = useState<string[]>([]);
 
-  function alternar(id: string) {
-    setAbertos((atual) => {
-      const novo = new Set(atual);
-      if (novo.has(id)) novo.delete(id);
-      else novo.add(id);
-      return novo;
-    });
-  }
-
-  function verCaso(id: string) {
-    setAbertos((atual) => new Set(atual).add(id));
-    requestAnimationFrame(() =>
-      document.getElementById(`caso-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
-    );
-  }
+  // Link direto para um caso ("#/experiencia?caso=dam"): abre e rola até ele.
+  useEffect(() => {
+    if (!pedido || !PORID.has(pedido)) return;
+    setAbertos((a) => (a.includes(pedido) ? a : [...a, pedido]));
+    const t = setTimeout(() => document.getElementById(`caso-${pedido}`)?.scrollIntoView(), 80);
+    return () => clearTimeout(t);
+  }, [hash, pedido]);
 
   return (
-    <>
+    <div className="mx-auto max-w-[1360px] px-5 pt-12 pb-24 md:px-8 md:pt-16">
       <TituloTela
+        grande
         titulo="Experiência"
-        achado="Casos reais de engenharia de dados do meu trabalho, descritos sem informações internas. O Farol mostra as mesmas práticas funcionando com dados públicos."
+        achado="Os trabalhos de maior impacto: menos custo e ideias novas que viraram ferramenta."
         acao={
-          <div className="controles">
-            <a className="botao-secundario botao-link" href={AUTOR.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn <IconeExterno />
-            </a>
-            <a className="botao-secundario botao-link" href={AUTOR.github} target="_blank" rel="noreferrer">
-              GitHub <IconeExterno />
-            </a>
+          <div className="flex gap-2">
+            <Button asChild variant="secondary" size="lg">
+              <a
+                className="text-foreground no-underline"
+                href={AUTOR.linkedin}
+                target="_blank"
+                rel="noreferrer"
+              >
+                LinkedIn <ArrowUpRightIcon />
+              </a>
+            </Button>
+            <Button asChild variant="secondary" size="lg">
+              <a
+                className="text-foreground no-underline"
+                href={AUTOR.github}
+                target="_blank"
+                rel="noreferrer"
+              >
+                GitHub <ArrowUpRightIcon />
+              </a>
+            </Button>
           </div>
         }
       >
@@ -111,62 +136,91 @@ export default function Experiencia() {
         </Explica>
       </TituloTela>
 
-      <section className="secao" aria-labelledby="resumo-titulo">
-        <div className="secao-topo">
-          <h2 id="resumo-titulo">Resumo</h2>
-        </div>
-        <div className="cv">
+      {DESTAQUES.map((d) => (
+        <section key={d.capitulo} className="mt-20" aria-label={d.capitulo}>
+          <Surge>
+            <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">{d.capitulo}</h2>
+            <p className="mt-3 max-w-[60ch] text-lg">{d.intro}</p>
+          </Surge>
+          <div className="mt-8 flex flex-col gap-6">
+            {d.itens.map((i, n) => (
+              <CasoEmDestaque
+                key={i.caso}
+                destaque={i}
+                invertido={n % 2 === 1}
+                abertos={abertos}
+                mudar={setAbertos}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <section className="mt-24 grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16" aria-labelledby="outros-titulo">
+        <Surge>
+          <h2 id="outros-titulo" className="text-3xl font-semibold tracking-tight">
+            Outros projetos
+          </h2>
+          <p className="mt-3 max-w-[40ch] text-base">
+            Migração, qualidade de dados e correções que mantiveram relatórios confiáveis.
+          </p>
+        </Surge>
+        <Accordion type="multiple" value={abertos} onValueChange={setAbertos}>
+          {OUTROS.map((c) => (
+            <AccordionItem
+              key={c.id}
+              value={c.id}
+              id={`caso-${c.id}`}
+              className="scroll-mt-24 border-none odd:bg-ground rounded-lg px-5"
+            >
+              <AccordionTrigger className="text-lg leading-snug">{c.titulo}</AccordionTrigger>
+              <AccordionContent>
+                <p className="mb-4 max-w-[72ch] text-base leading-relaxed">{c.problema}</p>
+                <Feito caso={c} />
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </section>
+
+      <section
+        className="mt-24 grid gap-6 lg:grid-cols-[1fr_2fr] lg:gap-16"
+        aria-labelledby="trajetoria-titulo"
+      >
+        <Surge>
+          <h2 id="trajetoria-titulo" className="text-3xl font-semibold tracking-tight">
+            Trajetória
+          </h2>
+        </Surge>
+        <div className="flex flex-col gap-10">
           {CARGOS.map((c) => (
-            <div key={c.cargo} className="cv-cargo">
-              <div className="cv-cargo-topo">
-                <h3>{c.cargo}</h3>
-                <span className="cv-periodo">{c.periodo}</span>
+            <Surge key={c.cargo}>
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6">
+                <h3 className="text-xl font-semibold">{c.cargo}</h3>
+                <p className="text-base text-muted-foreground">{c.periodo}</p>
               </div>
-              <ul className="cv-itens">
-                {c.itens.map((i) => (
-                  <li key={i.texto}>
-                    <span>
-                      {i.ganho && (
-                        <span className={`selo cv-ganho cv-ganho-${i.ganho}`}>{ROTULO_GANHO[i.ganho]}</span>
-                      )}
-                      {i.texto}
-                    </span>
-                    {i.caso && (
-                      <button type="button" className="cv-ver" onClick={() => verCaso(i.caso!)}>
-                        ver caso →
-                      </button>
-                    )}
-                  </li>
+              {c.itens
+                .filter((i) => !i.caso)
+                .map((i) => (
+                  <p key={i.texto} className="mt-2 text-base leading-relaxed">
+                    {i.texto}
+                  </p>
                 ))}
-              </ul>
-              {c.ferramentas && <p className="cv-ferramentas">{c.ferramentas}</p>}
-            </div>
+              {c.ferramentas && (
+                <p className="mt-2 text-base leading-relaxed">{c.ferramentas.replaceAll(" · ", ", ")}.</p>
+              )}
+            </Surge>
           ))}
+          <Surge>
+            <h3 className="text-xl font-semibold">Formação</h3>
+            {FORMACAO.map((f) => (
+              <p key={f} className="mt-2 text-base">
+                {f}
+              </p>
+            ))}
+          </Surge>
         </div>
       </section>
-
-      <section className="secao" aria-labelledby="casos-titulo">
-        <div className="secao-topo">
-          <h2 id="casos-titulo">Casos em detalhe</h2>
-          <p>{CASOS.length} casos · clique para abrir</p>
-        </div>
-        <div className="casos">
-          {CASOS.map((c) => (
-            <CasoLinha key={c.id} caso={c} aberto={abertos.has(c.id)} alternar={() => alternar(c.id)} />
-          ))}
-        </div>
-      </section>
-
-      <section className="secao" aria-labelledby="formacao-titulo">
-        <div className="secao-topo">
-          <h2 id="formacao-titulo">Formação</h2>
-        </div>
-        <ul className="formacao">
-          {FORMACAO.map((f) => (
-            <li key={f}>{f}</li>
-          ))}
-        </ul>
-      </section>
-    </>
+    </div>
   );
 }

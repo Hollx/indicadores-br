@@ -3,7 +3,7 @@ import "@xyflow/react/dist/style.css";
 import { useMemo } from "react";
 
 import { ORDEM_CAMADAS, ROTULO_TIPO, useApi } from "../api";
-import { TituloTela } from "../componentes";
+import { Carregando, TituloTela } from "../componentes";
 import { Explica, Termo } from "../glossario";
 import { useTema } from "../tema";
 import type { Linhagem as TLinhagem } from "../tipos";
@@ -93,7 +93,7 @@ export default function Linhagem() {
   const { dados, erro, carregando } = useApi<TLinhagem>("/linhagem");
   const grafo = useMemo(() => (dados ? posicionar(dados) : null), [dados]);
 
-  if (carregando) return <p className="estado">Carregando…</p>;
+  if (carregando) return <Carregando titulo="Linhagem" />;
   if (erro || !grafo) return <p className="estado erro">Não foi possível carregar: {erro}</p>;
 
   return (

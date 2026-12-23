@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { ORDEM_CAMADAS, ROTULO_TIPO, useApi } from "../api";
-import { TituloTela } from "../componentes";
+import { Carregando, TituloTela } from "../componentes";
 import { Explica, Termo } from "../glossario";
 import { formatarNumero } from "../graficos/escalas";
 import type { Recurso, Resumo } from "../tipos";
@@ -110,7 +110,7 @@ export default function Catalogo() {
     );
   }, [dados, busca, camada]);
 
-  if (carregando) return <p className="estado">Carregando…</p>;
+  if (carregando) return <Carregando titulo="Catálogo" />;
   if (erro || !dados) return <p className="estado erro">Não foi possível carregar: {erro}</p>;
 
   const camadas = ORDEM_CAMADAS.filter((c) => dados.some((r) => r.camada === c));
@@ -136,8 +136,8 @@ export default function Catalogo() {
         </Explica>
       </TituloTela>
       {r && <ResumoGovernanca dados={r} />}
-      <section className="secao" aria-labelledby="tabelas-titulo">
-        <div className="secao-topo">
+      <section className="mt-12" aria-labelledby="tabelas-titulo">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3 [&_h2]:text-2xl [&_h2]:tracking-tight">
           <h2 id="tabelas-titulo">Tabelas, colunas e testes</h2>
           <p>{dados.length} itens. Escolha um para ver as colunas.</p>
         </div>

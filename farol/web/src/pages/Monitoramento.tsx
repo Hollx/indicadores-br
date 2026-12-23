@@ -1,6 +1,15 @@
 import { useState } from "react";
 
-import { Indisponivel, Painel, Status, TituloTela, dataHora, duracao, quando } from "../componentes";
+import {
+  Indisponivel,
+  Painel,
+  Status,
+  Carregando,
+  TituloTela,
+  dataHora,
+  duracao,
+  quando,
+} from "../componentes";
 import { Explica, Termo } from "../glossario";
 import { useApi } from "../api";
 import GraficoBarras from "../graficos/GraficoBarras";
@@ -95,7 +104,7 @@ export default function Monitoramento() {
   const [selecionada, setSelecionada] = useState<string | null>(null);
   const [todas, setTodas] = useState(false);
 
-  if (carregando) return <p className="estado">Carregando…</p>;
+  if (carregando) return <Carregando titulo="Execuções" />;
 
   const atual = selecionada ?? dados?.[0]?.id ?? null;
   const ordem = [...(dados ?? [])].reverse();

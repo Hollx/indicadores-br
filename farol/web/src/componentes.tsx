@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
+
 import type { Situacao } from "./tipos";
 
 /** Status em palavras simples, entendíveis por quem não é da área. */
@@ -12,9 +15,29 @@ export const ROTULO_SITUACAO: Record<Situacao, string> = {
   ignorado: "Ignorado",
 };
 
+const COR_SITUACAO: Record<Situacao, string> = {
+  ok: "bg-[var(--pill-positive-bg)] text-[var(--pill-positive-ink)]",
+  aviso: "bg-[var(--pill-warning-bg)] text-[var(--pill-warning-ink)]",
+  falha: "bg-[var(--pill-negative-bg)] text-[var(--pill-negative-ink)]",
+  rodando: "bg-[var(--pill-info-bg)] text-[var(--pill-info-ink)]",
+  sem_dados: "bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-ink)]",
+  ignorado: "bg-[var(--pill-neutral-bg)] text-[var(--pill-neutral-ink)]",
+};
+
 export function Status({ situacao, rotulo }: { situacao: Situacao; rotulo?: string }) {
   return (
-    <span className={`status status-${situacao}`}>{rotulo ?? ROTULO_SITUACAO[situacao] ?? situacao}</span>
+    <Badge className={cn("rounded-md px-2 py-0.5 text-[13px]", COR_SITUACAO[situacao])}>
+      {rotulo ?? ROTULO_SITUACAO[situacao] ?? situacao}
+    </Badge>
+  );
+}
+
+/** Linha de números: rótulo, valor grande e contexto, sem ícones. */
+export function Cartoes({ children }: { children: ReactNode }) {
+  return (
+    <dl className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-x-6 gap-y-7 rounded-xl bg-ground p-6 md:px-8">
+      {children}
+    </dl>
   );
 }
 
@@ -28,10 +51,12 @@ export function Cartao({
   detalhe?: ReactNode;
 }) {
   return (
-    <div className="cartao">
-      <span className="cartao-rotulo">{rotulo}</span>
-      <span className="cartao-valor">{valor}</span>
-      {detalhe && <span className="cartao-detalhe">{detalhe}</span>}
+    <div className="flex min-w-0 flex-col">
+      <dt className="text-[15px] font-medium">{rotulo}</dt>
+      <dd className="mt-1 text-4xl leading-tight font-medium tracking-tight tabular-nums [&_small]:ml-0.5 [&_small]:text-base [&_small]:font-normal [&_small]:tracking-normal">
+        {valor}
+      </dd>
+      {detalhe && <dd className="mt-1 text-sm text-muted-foreground">{detalhe}</dd>}
     </div>
   );
 }
@@ -41,22 +66,46 @@ export function TituloTela({
   titulo,
   achado,
   acao,
+  grande,
   children,
 }: {
   titulo: string;
+  /** Título de página de leitura; as telas do Farol usam o tamanho normal. */
+  grande?: boolean;
   achado?: ReactNode;
   acao?: ReactNode;
   children?: ReactNode;
 }) {
   return (
     <header>
-      <div className="titulo-linha">
-        <h1>{titulo}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <h1
+          className={cn(
+            "leading-tight font-semibold tracking-tight",
+            grande ? "text-5xl md:text-7xl" : "text-3xl",
+          )}
+        >
+          {titulo}
+        </h1>
         {acao}
       </div>
-      {achado && <p className="achado">{achado}</p>}
+      {achado && (
+        <p className="mt-4 max-w-[68ch] text-lg leading-relaxed [&_[data-slot=badge]]:mr-2.5 [&_[data-slot=badge]]:align-[2px]">
+          {achado}
+        </p>
+      )}
       {children}
     </header>
+  );
+}
+
+/** Tela esperando os dados: o título já fica no lugar, para nada pular quando eles chegam. */
+export function Carregando({ titulo }: { titulo: string }) {
+  return (
+    <>
+      <TituloTela titulo={titulo} achado="Carregando…" />
+      <div className="mt-8 h-[60vh] rounded-xl bg-ground motion-safe:animate-pulse" aria-hidden />
+    </>
   );
 }
 
@@ -72,11 +121,11 @@ export function Painel({
   acao?: ReactNode;
 }) {
   return (
-    <section className="painel">
-      <header className="painel-topo">
+    <section className="mt-6 min-w-0 rounded-xl border bg-card p-5 md:p-6">
+      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2>{titulo}</h2>
-          {descricao && <p>{descricao}</p>}
+          <h2 className="text-xl font-semibold tracking-tight">{titulo}</h2>
+          {descricao && <p className="mt-1 max-w-[70ch] text-[15px] text-muted-foreground">{descricao}</p>}
         </div>
         {acao}
       </header>
@@ -87,7 +136,7 @@ export function Painel({
 
 export function Indisponivel({ erro, oQue }: { erro: string | null; oQue?: string }) {
   return (
-    <p className="aviso-indisponivel">
+    <p className="mt-4 rounded-lg bg-secondary px-4 py-3.5 text-foreground">
       {oQue ?? "Esta informação"} não está disponível agora{erro ? ` (${erro})` : ""}.
     </p>
   );

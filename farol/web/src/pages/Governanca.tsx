@@ -1,4 +1,4 @@
-import { Cartao } from "../componentes";
+import { Cartao, Cartoes } from "../componentes";
 import { Termo } from "../glossario";
 import type { Resumo } from "../tipos";
 
@@ -17,7 +17,7 @@ const fmt = (pct: number | null) => (pct === null ? "—" : `${pct.toLocaleStrin
 export default function ResumoGovernanca({ dados }: { dados: Resumo }) {
   return (
     <>
-      <div className="cartoes">
+      <Cartoes>
         <Cartao rotulo="Tabelas e fontes" valor={String(dados.recursos)} detalhe="no banco de dados" />
         <Cartao
           rotulo="Com dono definido"
@@ -34,7 +34,7 @@ export default function ResumoGovernanca({ dados }: { dados: Resumo }) {
           valor={String(dados.testes)}
           detalhe={`${fmt(dados.pct_colunas_testadas)} das colunas com teste`}
         />
-      </div>
+      </Cartoes>
 
       <div className="painel">
         <header className="painel-topo">

@@ -1,0 +1,57 @@
+/*
+ * Base do design: Tailwind + shadcn/ui. As cores do shadcn apontam para as variáveis da marca
+ * (estilos.css), então o tema claro/escuro e os componentes saem do mesmo lugar.
+ * estilos.css entra numa camada abaixo das utilidades: classes do Tailwind sempre vencem.
+ */
+@layer theme, base, legado, components, utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./estilos.css" layer(legado);
+
+@custom-variant dark {
+  &:where([data-tema="escuro"], [data-tema="escuro"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-tema="claro"]), :root:not([data-tema="claro"]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --color-background: var(--surface);
+  --color-foreground: var(--text);
+  --color-ground: var(--ground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--text);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--text);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--sobre-destaque);
+  --color-secondary: var(--raised);
+  --color-secondary-foreground: var(--text);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--active);
+  --color-accent-foreground: var(--text);
+  --color-destructive: var(--negative);
+  --color-border: var(--border);
+  --color-input: var(--control);
+  --color-ring: var(--accent);
+  --color-noite: #081a2b;
+  --color-luz: #ffc46b;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+}

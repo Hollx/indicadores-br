@@ -1,3 +1,4 @@
+import { ChevronRightIcon } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
 /** Termos técnicos explicados em uma frase, para quem não é da área. */
@@ -40,9 +41,14 @@ export function Termo({ id, children }: { id: Termo; children: ReactNode }) {
 /** Bloco recolhível "O que é isto?", com a explicação da tela em linguagem simples. */
 export function Explica({ titulo = "O que é isto?", children }: { titulo?: string; children: ReactNode }) {
   return (
-    <details className="explica">
-      <summary>{titulo}</summary>
-      <div className="explica-corpo">{children}</div>
+    <details className="group mt-5 max-w-[76ch]">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded-md text-base font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+        <ChevronRightIcon className="size-4 transition-transform group-open:rotate-90" aria-hidden />
+        {titulo}
+      </summary>
+      <div className="mt-3 flex flex-col gap-3 rounded-lg bg-ground p-5 text-base leading-relaxed [&_ul]:list-disc [&_ul]:pl-5">
+        {children}
+      </div>
     </details>
   );
 }

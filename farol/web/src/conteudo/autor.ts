@@ -13,6 +13,12 @@ export const AUTOR = {
   github: "https://github.com/Hollx",
 };
 
+/** Uma frase, para a abertura do site. */
+export const CHAMADA =
+  "Construo pipelines no Google Cloud que custam menos e provam que o número está certo.";
+
+export const REPOSITORIO = "https://github.com/Hollx/indicadores-br";
+
 export type Caso = {
   id: string;
   titulo: string;
@@ -302,5 +308,104 @@ export const CASOS: Caso[] = [
     resultado:
       "Um pipeline de ponta a ponta, da API ao painel: o inventário chegava atualizado todo dia no Looker Studio, sem extração manual.",
     ferramentas: ["Google Apps Script", "JavaScript", "API REST", "GLPI", "Google Sheets", "Looker Studio"],
+  },
+];
+
+/** Como o número do destaque é desenhado. */
+export type Medida =
+  | { tipo: "barras"; de: number; para: number; rotuloDe: string; rotuloPara: string }
+  | { tipo: "acertos"; certos: number; total: number; legenda: string }
+  | { tipo: "etapas"; etapas: string[]; legenda: string };
+
+export type Destaque = {
+  /** id do caso em CASOS. */
+  caso: string;
+  /** Título curto para o destaque. */
+  titulo: string;
+  numero: string;
+  unidade: string;
+  /** O ganho em uma frase, para a página inicial. */
+  ganho: string;
+  medida: Medida;
+};
+
+/** Os casos em primeiro plano; o resto aparece em "Outros projetos". Os números vêm de CASOS. */
+export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[] = [
+  {
+    capitulo: "Custo reduzido",
+    intro: "Medido em bytes lidos, com o resultado conferido contra a origem ou o legado.",
+    itens: [
+      {
+        caso: "materializacao",
+        titulo: "Relatório que lê 380 vezes menos",
+        numero: "0,2 GB",
+        unidade: "por consulta, contra 79,9 GB antes",
+        ganho: "A mesma view, com o mesmo resultado, lendo cerca de 380 vezes menos.",
+        medida: {
+          tipo: "barras",
+          de: 79.86,
+          para: 0.207,
+          rotuloDe: "Antes: 79,86 GB",
+          rotuloPara: "Depois: 0,207 GB",
+        },
+      },
+      {
+        caso: "cdc-silver",
+        titulo: "Camada silver de CDC pelo menor custo",
+        numero: "1,4 TB",
+        unidade: "por mês, contra 60 TB ou mais da alternativa",
+        ganho: "100 milhões de linhas de CDC organizadas pelo desenho mais barato, não pelo mais óbvio.",
+        medida: {
+          tipo: "barras",
+          de: 60,
+          para: 1.4,
+          rotuloDe: "Como view: 60 a 90 TB por mês",
+          rotuloPara: "Como tabela silver: 1,4 TB por mês",
+        },
+      },
+    ],
+  },
+  {
+    capitulo: "Ideias que viraram ferramenta",
+    intro: "Tecnologia nova onde ela resolvia um problema do dia a dia.",
+    itens: [
+      {
+        caso: "assistente",
+        titulo: "Perguntas em português viram SQL",
+        numero: "86 de 87",
+        unidade: "consultas corretas na avaliação",
+        ganho: "Perguntas em português viram SQL validado, e o número sai do banco, nunca da IA.",
+        medida: {
+          tipo: "acertos",
+          certos: 86,
+          total: 87,
+          legenda: "Cada marca é um caso da suíte de avaliação",
+        },
+      },
+      {
+        caso: "onboarding",
+        titulo: "Cliente novo por um arquivo YAML",
+        numero: "935.345",
+        unidade: "linhas carregadas e conferidas com a origem",
+        ganho: "Um cliente novo entra por um arquivo YAML, sem montar fluxos à mão.",
+        medida: {
+          tipo: "etapas",
+          etapas: ["YAML do cliente", "Simulação", "Fluxos criados", "Carga conferida"],
+          legenda: "O caminho de um cliente novo",
+        },
+      },
+      {
+        caso: "ci-views",
+        titulo: "Views publicadas com três travas",
+        numero: "Menos de 1 min",
+        unidade: "por job para validar e publicar",
+        ganho: "Nenhuma view vai para produção sem passar por três travas, e o erro volta atrás sozinho.",
+        medida: {
+          tipo: "etapas",
+          etapas: ["Só SELECT", "Dry-run", "Schema igual", "Publicação"],
+          legenda: "O caminho de uma mudança",
+        },
+      },
+    ],
   },
 ];
