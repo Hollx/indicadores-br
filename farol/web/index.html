@@ -39,6 +39,15 @@
         if (t === "claro" || t === "escuro") document.documentElement.setAttribute("data-tema", t);
       } catch (e) {}
     </script>
+    <noscript>
+      <style>
+        /* Sem JavaScript as animações de entrada não rodam: mostra o texto direto. */
+        [style*="opacity:0"] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <div id="root"></div>

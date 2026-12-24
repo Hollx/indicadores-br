@@ -357,7 +357,7 @@ def test_link_vem_da_lista_e_nao_do_modelo(limites):
     r = Agente(llm, _ferramentas_com_casos(), limites).responder("Ele reduz custo?", "1.1.1.1")
     assert r["status"] == "ok"
     assert r["links"] == [
-        {"titulo": "View de 80 GB virou 0,2 GB", "href": "#/experiencia?caso=materializacao"}
+        {"titulo": "View de 80 GB virou 0,2 GB", "href": "/projetos/materializacao"}
     ]
     assert r["ferramentas"] == []
 

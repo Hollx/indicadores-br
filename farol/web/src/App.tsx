@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+import { metadadosDe } from "./metadados";
 import Inicio from "./pages/Inicio";
 import Pergunte from "./pages/Pergunte";
 import Projetos from "./pages/Projetos";
-import { linkDoProjeto, useRota } from "./rota";
+import { linkDoProjeto, useRota, type Rota } from "./rota";
 import { aplicar, useTema } from "./tema";
 
 // As telas do Farol carregam só quando abertas: a primeira visita baixa menos.
@@ -35,20 +36,12 @@ const PAGINAS = {
 
 type Chave = keyof typeof PAGINAS;
 
-// Endereços antigos continuam funcionando.
-const APELIDOS: Record<string, Chave> = {
-  painel: "inicio",
-  // "#/experiencia?caso=dam" abre o projeto.
-  experiencia: "projetos",
-  monitoramento: "execucoes",
-  governanca: "catalogo",
-};
-
 const TELAS_DO_FAROL = (Object.keys(PAGINAS) as Chave[]).filter((c) => "farol" in PAGINAS[c]);
 
-function chaveDe(caminho: string): Chave {
-  if (Object.hasOwn(PAGINAS, caminho)) return caminho as Chave;
-  return Object.hasOwn(APELIDOS, caminho) ? APELIDOS[caminho] : "inicio";
+function chaveDe({ caminho }: Rota): Chave {
+  // A trajetória é uma das páginas de projetos.
+  if (caminho === "trajetoria") return "projetos";
+  return Object.hasOwn(PAGINAS, caminho) ? (caminho as Chave) : "inicio";
 }
 
 function BotaoTema({ className }: { className?: string }) {
@@ -67,18 +60,18 @@ function BotaoTema({ className }: { className?: string }) {
 }
 
 const LINKS_DO_MENU: { href: string; titulo: string; chave?: Chave }[] = [
-  { href: "#/inicio", titulo: "Início", chave: "inicio" },
-  { href: "#/projetos", titulo: "Projetos", chave: "projetos" },
+  { href: "/", titulo: "Início", chave: "inicio" },
+  { href: "/projetos", titulo: "Projetos", chave: "projetos" },
   { href: linkDoProjeto("trajetoria", null), titulo: "Trajetória" },
-  { href: "#/pergunte", titulo: "Pergunte à IA", chave: "pergunte" },
-  ...TELAS_DO_FAROL.map((c) => ({ href: `#/${c}`, titulo: PAGINAS[c].titulo, chave: c })),
+  { href: "/pergunte", titulo: "Pergunte à IA", chave: "pergunte" },
+  ...TELAS_DO_FAROL.map((c) => ({ href: `/${c}`, titulo: PAGINAS[c].titulo, chave: c })),
 ];
 
 const NO_TOPO = [
-  { href: "#/projetos", titulo: "Projetos" },
+  { href: "/projetos", titulo: "Projetos" },
   { href: linkDoProjeto("farol", null), titulo: "Farol ao vivo" },
   { href: linkDoProjeto("trajetoria", null), titulo: "Trajetória" },
-  { href: "#/pergunte", titulo: "Pergunte à IA" },
+  { href: "/pergunte", titulo: "Pergunte à IA" },
 ];
 
 /** Nome, quatro links e o tema. No celular os links vão para o menu. A tela inicial do computador tem o seu. */
@@ -91,10 +84,7 @@ function Topo({ pagina }: { pagina: Chave }) {
         pagina === "inicio" && "lg:hidden",
       )}
     >
-      <a
-        href="#/inicio"
-        className="flex items-center gap-3 text-[17px] font-semibold text-white no-underline"
-      >
+      <a href="/" className="flex items-center gap-3 text-[17px] font-semibold text-white no-underline">
         {pagina === "inicio" ? <span className="sr-only">Início</span> : "Diego Obara"}
       </a>
       <nav aria-label="Principal" className="ml-auto hidden gap-1 lg:flex">
@@ -166,7 +156,7 @@ function BarraDoFarol({ pagina }: { pagina: Chave }) {
           {TELAS_DO_FAROL.map((c) => (
             <a
               key={c}
-              href={`#/${c}`}
+              href={`/${c}`}
               aria-current={c === pagina ? "page" : undefined}
               className={classe(c === pagina)}
             >
@@ -180,18 +170,19 @@ function BarraDoFarol({ pagina }: { pagina: Chave }) {
 }
 
 export default function App() {
-  const { caminho, parametros } = useRota();
-  // "#/inicio?caso=dam" já foi o endereço dos projetos.
-  const antigo = caminho === "inicio" && (parametros.has("caso") || parametros.has("filtro"));
-  const pagina = antigo ? "projetos" : chaveDe(caminho);
-  const { titulo, componente: Componente } = PAGINAS[pagina];
+  const rota = useRota();
+  const pagina = chaveDe(rota);
+  const { componente: Componente } = PAGINAS[pagina];
   const noFarol = "farol" in PAGINAS[pagina];
-  const visaoGeral = pagina === "projetos" && parametros.get("caso") === "farol";
+  const visaoGeral = pagina === "projetos" && rota.caso === "farol";
+  const { titulo } = metadadosDe(rota);
 
   useEffect(() => {
-    document.title = pagina === "inicio" ? "Diego Obara · Engenheiro de Dados" : `${titulo} · Diego Obara`;
+    document.title = titulo;
+  }, [titulo]);
+  useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pagina, titulo]);
+  }, [pagina]);
 
   return (
     <MotionConfig reducedMotion="user">

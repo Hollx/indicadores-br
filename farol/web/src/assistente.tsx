@@ -20,10 +20,13 @@ const ROTULO_FERRAMENTA: Record<string, string> = {
   consultar_catalogo: "catálogo do dbt",
 };
 
+/** "/projetos/dam" é daqui; "//outro.site" não. "#/..." é o formato antigo. */
+const interno = (l: Link) => /^(\/(?!\/)|#\/)/.test(l.href);
+
 /** Só links do próprio site e os dois perfis conhecidos: nada que venha do modelo vira outro endereço. */
 function linkSeguro(l: Link) {
   return (
-    l.href.startsWith("#/") ||
+    interno(l) ||
     l.href.startsWith("https://www.linkedin.com/in/") ||
     l.href.startsWith("https://github.com/Hollx")
   );
@@ -63,7 +66,7 @@ function RespostaDoTurno({ turno }: { turno: Turno }) {
                 <a
                   className="text-left text-foreground no-underline"
                   href={l.href}
-                  {...(l.href.startsWith("#/") ? {} : { target: "_blank", rel: "noreferrer" })}
+                  {...(interno(l) ? {} : { target: "_blank", rel: "noreferrer" })}
                 >
                   {l.titulo}
                   <ArrowRightIcon />

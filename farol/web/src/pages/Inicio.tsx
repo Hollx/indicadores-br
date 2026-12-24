@@ -26,10 +26,10 @@ export default function Inicio() {
         aria-label="Principal"
         className="hidden gap-8 px-14 pt-8 text-base font-medium lg:flex xl:px-20 [&>a]:text-white [&>a]:no-underline [&>a:hover]:underline"
       >
-        <a href="#/projetos">Projetos</a>
+        <a href="/projetos">Projetos</a>
         <a href={linkDoProjeto("farol", null)}>Farol ao vivo</a>
         <a href={linkDoProjeto("trajetoria", null)}>Trajetória</a>
-        <a href="#/pergunte">Pergunte à IA</a>
+        <a href="/pergunte">Pergunte à IA</a>
       </nav>
 
       <div className="flex flex-1 flex-col justify-center gap-8 px-5 py-8 md:gap-12 md:px-14 md:py-10 xl:px-20">
@@ -46,7 +46,7 @@ export default function Inicio() {
             {TECNOLOGIAS.join(" • ")}
           </p>
           <div className="mt-7 flex flex-wrap gap-2 sm:gap-2.5">
-            <a className={`${botao} bg-white text-noite hover:bg-white/88`} href="#/projetos">
+            <a className={`${botao} bg-white text-noite hover:bg-white/88`} href="/projetos">
               Ver projetos
               <ArrowRightIcon className="size-4" aria-hidden />
             </a>
@@ -57,6 +57,14 @@ export default function Inicio() {
               GitHub
             </a>
           </div>
+          <p className="mt-5">
+            <a
+              className="text-base text-white underline underline-offset-4 md:text-lg"
+              href={`mailto:${AUTOR.email}`}
+            >
+              {AUTOR.email}
+            </a>
+          </p>
         </motion.div>
       </div>
 

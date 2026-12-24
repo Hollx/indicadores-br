@@ -4,7 +4,8 @@
   "cargo": "Engenheiro de Dados",
   "frase": "Construo e mantenho pipelines ETL/ELT no Google Cloud com Python, SQL e Apache NiFi, integrando MySQL, SQL Server e APIs a um Data Warehouse em arquitetura Medallion no BigQuery, com particionamento, clustering e processamento batch e streaming (Dataflow e Pub/Sub). Cuido de governança com OpenMetadata e de camadas analíticas em Looker e Tableau. Aqui no Farol, o mesmo trabalho roda com Airflow, dbt, PySpark, Terraform e CI/CD.",
   "linkedin": "https://www.linkedin.com/in/diego-obara-8988181a6",
-  "github": "https://github.com/Hollx"
+  "github": "https://github.com/Hollx",
+  "email": "contato@diegoobara.com.br"
  },
  "cargos": [
   {
@@ -85,7 +86,7 @@
     "SQL"
    ],
    "noFarol": {
-    "href": "#/qualidade",
+    "href": "/qualidade",
     "texto": "Custo e frescor acompanhados, como no Farol"
    }
   },
@@ -108,7 +109,7 @@
     "SQL"
    ],
    "noFarol": {
-    "href": "#/linhagem",
+    "href": "/linhagem",
     "texto": "Camadas bronze, silver e gold, como no Farol"
    }
   },
@@ -131,7 +132,7 @@
     "SQL"
    ],
    "noFarol": {
-    "href": "#/linhagem",
+    "href": "/linhagem",
     "texto": "Camadas bronze, silver e gold, como no Farol"
    }
   },
@@ -154,7 +155,7 @@
     "SQL"
    ],
    "noFarol": {
-    "href": "#/execucoes",
+    "href": "/execucoes",
     "texto": "Execuções acompanhadas de perto, como no Farol"
    }
   },
@@ -179,7 +180,7 @@
     "Arquitetura Medallion"
    ],
    "noFarol": {
-    "href": "#/qualidade",
+    "href": "/qualidade",
     "texto": "Validação automática de dados, como nos testes do Farol"
    }
   },
@@ -201,7 +202,7 @@
     "SQL"
    ],
    "noFarol": {
-    "href": "#/qualidade",
+    "href": "/qualidade",
     "texto": "Frescor e conferência de dados, como no Farol"
    }
   },

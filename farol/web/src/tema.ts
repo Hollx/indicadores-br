@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 /** Preferência de tema: segue o sistema ("auto") ou fixa claro/escuro. Guardada só neste navegador. */
 export type Preferencia = "auto" | "claro" | "escuro";
@@ -35,22 +35,23 @@ export function aplicar(pref: Preferencia) {
   window.dispatchEvent(new Event(EVENTO));
 }
 
-/** Tema em uso agora, atualizado quando a pessoa troca ou quando o sistema muda. */
-export function useTema(): { preferencia: Preferencia; efetivo: Efetivo } {
-  const [preferencia, setPreferencia] = useState<Preferencia>(lerPreferencia);
-  const [, forcar] = useState(0);
-  useEffect(() => {
-    const atualizar = () => {
-      setPreferencia(lerPreferencia());
-      forcar((n) => n + 1);
-    };
-    const m = midia();
-    window.addEventListener(EVENTO, atualizar);
-    m.addEventListener("change", atualizar);
-    return () => {
-      window.removeEventListener(EVENTO, atualizar);
-      m.removeEventListener("change", atualizar);
-    };
-  }, []);
-  return { preferencia, efetivo: efetivo(preferencia) };
+function assinar(avisar: () => void) {
+  const m = midia();
+  window.addEventListener(EVENTO, avisar);
+  m.addEventListener("change", avisar);
+  return () => {
+    window.removeEventListener(EVENTO, avisar);
+    m.removeEventListener("change", avisar);
+  };
+}
+
+/** Tema em uso agora, atualizado quando a pessoa troca ou quando o sistema muda. No build, vale o claro. */
+export function useTema(): { efetivo: Efetivo } {
+  return {
+    efetivo: useSyncExternalStore<Efetivo>(
+      assinar,
+      () => efetivo(lerPreferencia()),
+      () => "claro",
+    ),
+  };
 }

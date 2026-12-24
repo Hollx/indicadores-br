@@ -2,15 +2,15 @@
 
 Pipeline de dados de ponta a ponta com indicadores econômicos públicos do Brasil (Selic, IPCA, IGP-M e dólar) e as expectativas do mercado para eles (Boletim Focus), construído com **custo zero**.
 
-O objetivo é praticar e demonstrar, num repositório público, a stack moderna de engenharia de dados: **Airflow** para orquestração, **dbt** para transformação e testes de qualidade, **Terraform** para infraestrutura como código, **BigQuery** como warehouse em arquitetura **Medallion** (Bronze/Silver/Gold), **shell script** para operação da VPS e **GitHub Actions** para CI.
+O objetivo é praticar e demonstrar, num repositório público, a stack moderna de engenharia de dados: **Airflow** para orquestração, **dbt** para transformação e testes de qualidade, **Terraform** para infraestrutura como código, **BigQuery** como warehouse em arquitetura **Medallion** (Bronze/Silver/Gold), **shell script** para operação do servidor e **GitHub Actions** para CI.
 
 ## Arquitetura
 
 ```
 API SGS do Banco Central + API Olinda (Boletim Focus), sem chave e sem custo
         │
-        ▼  Airflow 3 (Docker Compose na VPS), execução diária
-  data/raw/ (NDJSON particionado por data, histórico na VPS)
+        ▼  Airflow 3, execução diária no servidor próprio
+  data/raw/ (NDJSON particionado por data, histórico no servidor)
         │  load job (gratuito)
         ▼
   BigQuery  bronze.sgs_observacoes  +  bronze.focus_expectativas_mensais
@@ -20,12 +20,12 @@ API SGS do Banco Central + API Olinda (Boletim Focus), sem chave e sem custo
             silver.series_sgs (seed)
         │  dbt (tabelas)
         ▼
-  BigQuery  gold.fct_indicadores_mensais  ──▶  Farol (FastAPI + React, na VPS)
+  BigQuery  gold.fct_indicadores_mensais  ──▶  Farol (FastAPI + React)
             gold.fct_expectativa_vs_realizado (o que o mercado esperava x o que aconteceu)
 
 Terraform: datasets bronze/silver/gold, service accounts e IAM mínimo
 GitHub Actions: CI (lint, testes Python e do Farol, build do front, shellcheck, terraform validate, dbt parse)
-                e CD: com tudo verde num push na main, deploy automático na VPS (scripts/deploy-ci.sh)
+                e CD: com tudo verde num push na main, deploy automático no servidor
 Shell: bootstrap da VPS, deploy, backup do banco do Airflow, healthcheck
 ```
 
@@ -34,17 +34,17 @@ Shell: bootstrap da VPS, deploy, backup do banco do Airflow, healthcheck
 | Peça | Ferramenta | Custo |
 |---|---|---|
 | Fontes | API SGS e API Olinda (Expectativas de Mercado) do Banco Central | Grátis |
-| Orquestração | Apache Airflow 3 (LocalExecutor) em Docker Compose | Grátis (VPS própria) |
-| Data lake bruto | Arquivos NDJSON na VPS (`data/raw/`) | Grátis |
+| Orquestração | Apache Airflow 3 (LocalExecutor) | Grátis (servidor próprio) |
+| Data lake bruto | Arquivos NDJSON no servidor (`data/raw/`) | Grátis |
 | Warehouse | BigQuery **sandbox** (sem cartão de crédito) | Grátis |
 | Transformação e qualidade | dbt Core + dbt-bigquery | Grátis |
 | Infraestrutura | Terraform (provider google) | Grátis |
 | CI | GitHub Actions (repositório público) | Grátis |
-| Monitoramento, governança e visualização | Farol: API em FastAPI e telas em React + TypeScript com gráficos próprios (`farol/`, ver `docs/FAROL.md`) | Grátis (VPS própria) |
+| Monitoramento, governança e visualização | Farol: API em FastAPI e telas em React + TypeScript com gráficos próprios (`farol/`, ver `docs/FAROL.md`) | Grátis (servidor próprio) |
 
 ### Limites do BigQuery sandbox (e como o projeto lida com eles)
 
-- **Tabelas expiram em 60 dias.** O dbt reconstrói Silver e Gold a cada execução, e o histórico bruto fica salvo em `data/raw/` na VPS, então a Bronze pode ser recarregada a qualquer momento.
+- **Tabelas expiram em 60 dias.** O dbt reconstrói Silver e Gold a cada execução, e o histórico bruto fica salvo em `data/raw/` no servidor, então a Bronze pode ser recarregada a qualquer momento.
 - **Sem DML (`INSERT`, `UPDATE`, `MERGE`).** Por isso a Bronze é carregada com load job em modo `WRITE_TRUNCATE`, e o dbt usa só materializações `view` e `table`, sem modelos incrementais.
 - **Cota gratuita:** 10 GB de armazenamento e 1 TB de consulta por mês. O volume deste projeto fica em poucos MB. O `profiles.yml` ainda define `maximum_bytes_billed` como proteção.
 
@@ -73,7 +73,9 @@ Shell: bootstrap da VPS, deploy, backup do banco do Airflow, healthcheck
 
 Os comandos `make tf-*` e o `criar-chave-sa.sh` sempre usam a configuração `pessoal` (troque com `GCLOUD_CONFIG=outra`), qualquer que seja a configuração ativa. Antes de rodar, `scripts/gcp-token.sh` confere que ela tem conta logada e aponta para o mesmo `project_id` do `terraform.tfvars`; se não, para com erro. O Terraform recebe só um token temporário (`GOOGLE_OAUTH_ACCESS_TOKEN`), então **não use** `gcloud auth application-default login`: essa credencial é global da máquina e não segue a configuração.
 
-### 2. VPS
+### 2. Servidor com Docker
+
+Este é o caminho para rodar o projeto numa VPS sua. O servidor do autor roda os mesmos serviços sem Docker, atrás de um túnel da Cloudflare (ver [`docs/SITE.md`](docs/SITE.md)).
 
 ```bash
 ./scripts/bootstrap-vps.sh      # checa o Docker, cria pastas e gera o .env com senhas aleatórias
@@ -90,7 +92,7 @@ ssh -L 8080:127.0.0.1:8080 usuario@sua-vps
 # abra http://localhost:8080
 ```
 
-O Farol fica em `127.0.0.1:3010` pelo mesmo túnel. Na VPS do autor ele é publicado com HTTPS pelo Caddy que já atende os outros serviços da máquina: `COMPOSE_FILE=docker-compose.yaml:docker-compose.vps.yaml` no `.env` liga o container à rede desse Caddy.
+O Farol fica em `127.0.0.1:3010` pelo mesmo túnel. Para publicar com HTTPS por um Caddy já existente na máquina, `COMPOSE_FILE=docker-compose.yaml:docker-compose.vps.yaml` no `.env` liga o container à rede dele.
 
 Como a porta só existe dentro da VPS, o Airflow roda com o gerenciador de autenticação simples e todos os usuários como admin. **Não** exponha a porta 8080 publicamente sem antes configurar autenticação.
 
@@ -168,6 +170,8 @@ tests/            testes unitários (pytest)
 - [ ] Carregar o Parquet do Spark no BigQuery e disparar o job Spark pelo Airflow
 - [x] Fase 2b: Databricks Free Edition como lakehouse paralelo (NDJSON num Volume, mesmo código PySpark gerando tabelas Delta, deploy por Asset Bundles, wheel + `python_wheel_task`)
 - [ ] Disparar o job do Databricks pelo Airflow
-- [ ] Tirar o projeto da VPS atual (checklist em `docs/GUIA-DO-PROJETO.md`)
+- [x] Tirar o projeto da VPS antiga (dez/2026)
+
+Configuração e manutenção do site: [`docs/SITE.md`](docs/SITE.md)
 
 Guia completo do projeto (ferramentas, arquitetura, histórico): [`docs/GUIA-DO-PROJETO.md`](docs/GUIA-DO-PROJETO.md)

@@ -47,12 +47,14 @@ Variáveis opcionais da API:
 | `AIRFLOW_URL`, `AIRFLOW_USUARIO`, `AIRFLOW_SENHA` | API do Airflow; sem `AIRFLOW_URL` o monitoramento aparece como indisponível |
 | `GCP_PROJECT_ID`, `GOOGLE_APPLICATION_CREDENTIALS` | Leitura da camada Gold; sem elas a visualização aparece como indisponível |
 
-## Deploy (VPS)
+## Deploy com Docker
+
+> O servidor de produção atual roda os mesmos serviços sem Docker: ver [`SITE.md`](SITE.md).
 
 `docker-compose.yaml` sobe `farol-api` (FastAPI, uid 10001) e `farol-web` (nginx com o build do
 front, publicado em `127.0.0.1:3010`). O Airflow grava os artefatos do dbt em `./dbt-artefatos`,
-montado só leitura na API. Na VPS, `docker-compose.vps.yaml` liga o `farol-web` à rede do Caddy
-(container `indicadores-farol`), publicado em https://diegoobara.com.br.
+montado só leitura na API. Numa VPS com Caddy, `docker-compose.vps.yaml` liga o
+`farol-web` à rede dele (container `indicadores-farol`).
 
 O nginx só deixa passar `GET` em `/api/`. A consulta à Gold tem cache de 10 minutos e teto de 100 MB
 por consulta; o Airflow é lido com o token do modo "todos admin" (`GET /auth/token`), por dentro da
@@ -69,17 +71,18 @@ Testes: `cd farol/api && .venv/bin/pytest -q` · build do front: `cd farol/web &
 - [x] Monitoramento (execuções do Airflow)
 - [x] Painel de etapas
 - [x] Visualização com gráficos próprios
-- [ ] Deploy na VPS
+- [x] Deploy em https://diegoobara.com.br
 
 ## CI/CD
 
 Cada push na `main` roda o CI no GitHub Actions (testes do pipeline, do Spark e da API do Farol,
-build do front, shellcheck, Terraform e dbt). Com tudo verde, o job `deploy` atualiza a VPS:
+build do front, shellcheck, Terraform e dbt). Com tudo verde, o job `deploy` atualiza o servidor:
 
 1. O runner se conecta por SSH com uma chave só de deploy, guardada nos *secrets* do repositório.
-2. Na VPS, essa chave tem `restrict` e `command=` no `authorized_keys`: não abre shell, só executa
-   `scripts/deploy-ci.sh`, que recebe o SHA do commit e o valida.
-3. O script busca a `main`, reconstrói as imagens, sobe os serviços e espera o Airflow e o Farol
+2. No servidor, essa chave tem `restrict` e `command=` no `authorized_keys`: não abre shell, só executa
+   o script de deploy, que recebe o SHA do commit e o valida (`scripts/deploy-ci.sh` é a versão
+   com Docker).
+3. O script busca a `main`, refaz o build, reinicia os serviços e espera o Airflow e o Farol
    responderem. Um lock impede dois deploys ao mesmo tempo.
 4. O workflow confirma que o Farol responde pela internet e registra o deploy no ambiente `producao`.
 

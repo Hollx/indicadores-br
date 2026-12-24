@@ -11,6 +11,7 @@ export const AUTOR = {
     "Construo e mantenho pipelines ETL/ELT no Google Cloud com Python, SQL e Apache NiFi, integrando MySQL, SQL Server e APIs a um Data Warehouse em arquitetura Medallion no BigQuery, com particionamento, clustering e processamento batch e streaming (Dataflow e Pub/Sub). Cuido de governança com OpenMetadata e de camadas analíticas em Looker e Tableau. Aqui no Farol, o mesmo trabalho roda com Airflow, dbt, PySpark, Terraform e CI/CD.",
   linkedin: "https://www.linkedin.com/in/diego-obara-8988181a6",
   github: "https://github.com/Hollx",
+  email: "contato@diegoobara.com.br",
 };
 
 /** Uma frase, para a abertura do site. */
@@ -132,7 +133,7 @@ export const CASOS: Caso[] = [
     resultado:
       "A consulta na view caiu de 79,86 GB para 0,207 GB, o mesmo tamanho da legada, e o cache voltou a funcionar. A qualidade ficou intacta: 0 processo faltando e 99,97% das linhas idênticas ao legado.",
     ferramentas: ["BigQuery", "Scheduled queries", "INFORMATION_SCHEMA", "Looker Studio", "SQL"],
-    noFarol: { href: "#/qualidade", texto: "Custo e frescor acompanhados, como no Farol" },
+    noFarol: { href: "/qualidade", texto: "Custo e frescor acompanhados, como no Farol" },
   },
   {
     id: "cdc-silver",
@@ -149,7 +150,7 @@ export const CASOS: Caso[] = [
     resultado:
       "Primeira carga de 46,3 GB, igual ao dry-run, e ~1,4 TB lidos por mês (~US$ 9 sob demanda), contra 60 a 90 TB por mês de uma view lida a cada 20 minutos. Contagens conferidas com a origem: 161.609 processos, 8.908.812 atividades e 65.821.501 variáveis.",
     ferramentas: ["BigQuery", "Datastream (CDC)", "Particionamento", "Clustering", "SQL"],
-    noFarol: { href: "#/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
+    noFarol: { href: "/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
   },
   {
     id: "relatorio-unificado",
@@ -166,7 +167,7 @@ export const CASOS: Caso[] = [
     resultado:
       "A leitura caiu de 76,35 para 29,17 GiB por execução, com o mesmo resultado nas duas versões, e a carga roda em 18 segundos.",
     ferramentas: ["BigQuery", "Scheduled queries", "Particionamento", "Clustering", "SQL"],
-    noFarol: { href: "#/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
+    noFarol: { href: "/linhagem", texto: "Camadas bronze, silver e gold, como no Farol" },
   },
   {
     id: "painel-status",
@@ -183,7 +184,7 @@ export const CASOS: Caso[] = [
     resultado:
       "O painel passou a mostrar os dados com no máximo cerca de 15 minutos de atraso. Depois do ajuste, 98 de 98 cargas seguidas deram certo.",
     ferramentas: ["BigQuery", "Scheduled queries", "React", "Python", "SQL"],
-    noFarol: { href: "#/execucoes", texto: "Execuções acompanhadas de perto, como no Farol" },
+    noFarol: { href: "/execucoes", texto: "Execuções acompanhadas de perto, como no Farol" },
   },
   {
     id: "migracao",
@@ -201,7 +202,7 @@ export const CASOS: Caso[] = [
     resultado:
       "0 processo faltando e 99,97% das linhas idênticas ao legado. Em relatórios menores, 0 diferença (1.084 × 1.084 e 335 × 335 linhas). Numa correção de regra, a concordância com o legado subiu de 99,70% para 99,963%, já em produção.",
     ferramentas: ["SQL Server", "MySQL", "BigQuery", "SQL", "Looker Studio", "Arquitetura Medallion"],
-    noFarol: { href: "#/qualidade", texto: "Validação automática de dados, como nos testes do Farol" },
+    noFarol: { href: "/qualidade", texto: "Validação automática de dados, como nos testes do Farol" },
   },
   {
     id: "dam",
@@ -218,7 +219,7 @@ export const CASOS: Caso[] = [
     resultado:
       "146.536 arquivos iguais à origem, sem nenhum faltando. No maior cliente, 792.508 linhas carregadas sem falha e, quatro dias depois, só 1 arquivo divergindo em 35 colunas. Aprovações novas passaram a aparecer em até uma hora.",
     ferramentas: ["PostgreSQL", "Apache NiFi", "BigQuery", "SQL"],
-    noFarol: { href: "#/qualidade", texto: "Frescor e conferência de dados, como no Farol" },
+    noFarol: { href: "/qualidade", texto: "Frescor e conferência de dados, como no Farol" },
   },
   {
     id: "join",

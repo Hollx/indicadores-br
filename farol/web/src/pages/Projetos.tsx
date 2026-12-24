@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 
 import {
+  AUTOR,
   CARGOS,
   CASOS,
   DESTAQUES,
@@ -188,6 +189,11 @@ function Trajetoria() {
   return (
     <article className="max-w-[760px] text-[17px] leading-relaxed">
       <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">Trajetória e formação</h1>
+      <p className="mt-4">
+        <a className="font-medium" href={`mailto:${AUTOR.email}`}>
+          {AUTOR.email}
+        </a>
+      </p>
       {CARGOS.map((c) => (
         <section key={c.cargo} className="mt-9">
           <h2 className="text-xl font-semibold tracking-tight">{c.cargo}</h2>
@@ -227,12 +233,10 @@ function Trajetoria() {
 
 /** A lista de projetos ou um projeto aberto: uma coisa de cada vez na tela. */
 export default function Projetos() {
-  const { caminho, parametros } = useRota();
-  const filtro = FILTROS.some((f) => f.chave === parametros.get("filtro")) ? parametros.get("filtro") : null;
-  // "#/experiencia" sem projeto é o endereço antigo da trajetória, ainda usado em links e pelo assistente.
-  const pedido = parametros.get("caso") ?? (caminho === "experiencia" ? "trajetoria" : null);
+  const { caminho, caso, filtro: pedido } = useRota();
+  const filtro = FILTROS.some((f) => f.chave === pedido) ? pedido : null;
   const aberto =
-    pedido && (PORID.has(pedido) || pedido === "farol" || pedido === "trajetoria") ? pedido : null;
+    caminho === "trajetoria" ? "trajetoria" : caso && (PORID.has(caso) || caso === "farol") ? caso : null;
 
   // Cada projeto começa do topo; trocar só o filtro não mexe na rolagem.
   useEffect(() => {

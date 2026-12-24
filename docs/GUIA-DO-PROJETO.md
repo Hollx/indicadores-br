@@ -4,6 +4,8 @@ Documento de referência do projeto: o que ele faz, como as peças se encaixam, 
 
 Atualizado em 06/11/2026.
 
+> **Histórico.** A VPS, o Caddy e o endereço `sslip.io` citados aqui foram desativados em dezembro de 2026. A configuração atual do site está em [`SITE.md`](SITE.md).
+
 ---
 
 ## 1. Visão geral

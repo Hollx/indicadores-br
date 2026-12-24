@@ -27,13 +27,13 @@ COLUNAS = {
 
 # Lugares do site que o assistente pode indicar. Links saem só daqui, nunca do texto do modelo.
 PAGINAS_SITE = {
-    "inicio": ("Lista de projetos", "#/projetos"),
-    "experiencia": ("Trajetória e formação do Diego", "#/experiencia"),
-    "indicadores": ("Indicadores econômicos", "#/indicadores"),
-    "execucoes": ("Execuções do pipeline", "#/execucoes"),
-    "qualidade": ("Qualidade dos dados", "#/qualidade"),
-    "catalogo": ("Catálogo de dados", "#/catalogo"),
-    "linhagem": ("Linhagem dos dados", "#/linhagem"),
+    "inicio": ("Lista de projetos", "/projetos"),
+    "experiencia": ("Trajetória e formação do Diego", "/trajetoria"),
+    "indicadores": ("Indicadores econômicos", "/indicadores"),
+    "execucoes": ("Execuções do pipeline", "/execucoes"),
+    "qualidade": ("Qualidade dos dados", "/qualidade"),
+    "catalogo": ("Catálogo de dados", "/catalogo"),
+    "linhagem": ("Linhagem dos dados", "/linhagem"),
     "linkedin": ("LinkedIn do Diego", "https://www.linkedin.com/in/diego-obara-8988181a6"),
     "github": ("Código do Farol no GitHub", "https://github.com/Hollx/indicadores-br"),
 }
@@ -42,7 +42,7 @@ PAGINAS_SITE = {
 def destinos_do_site(casos: list[dict[str, Any]]) -> dict[str, tuple[str, str]]:
     destinos = dict(PAGINAS_SITE)
     for caso in casos:
-        destinos[f"caso:{caso['id']}"] = (caso["titulo"], f"#/experiencia?caso={caso['id']}")
+        destinos[f"caso:{caso['id']}"] = (caso["titulo"], f"/projetos/{caso['id']}")
     return destinos
 
 

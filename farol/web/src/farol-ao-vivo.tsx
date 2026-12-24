@@ -91,28 +91,28 @@ function Telas() {
   const resumo = useApi<Resumo>("/governanca/resumo").dados;
   const telas = [
     {
-      href: "#/indicadores",
+      href: "/indicadores",
       titulo: "Indicadores",
       texto: "Juros, inflação, dólar e o acerto das previsões",
     },
     {
-      href: "#/execucoes",
+      href: "/execucoes",
       titulo: "Execuções",
       texto: etapas ? `A última foi ${quando(etapas.inicio)}` : "Quando o pipeline rodou e quanto levou",
     },
     {
-      href: "#/qualidade",
+      href: "/qualidade",
       titulo: "Qualidade",
       texto: testes ? `${testes.ok} de ${testes.total} testes passaram` : "Os testes de cada tabela",
     },
     {
-      href: "#/catalogo",
+      href: "/catalogo",
       titulo: "Catálogo",
       texto: resumo
         ? `${resumo.recursos} tabelas e fontes, ${formatarNumero(resumo.pct_colunas_documentadas, 0)}% das colunas documentadas`
         : "O que há em cada tabela",
     },
-    { href: "#/linhagem", titulo: "Linhagem", texto: "O caminho do dado, da API ao gráfico" },
+    { href: "/linhagem", titulo: "Linhagem", texto: "O caminho do dado, da API ao gráfico" },
   ];
   return (
     <ul className="mt-4">
@@ -167,7 +167,7 @@ export function FarolAoVivo() {
         </p>
         <p className="mt-4 min-h-12 text-base @xl:max-w-[34ch]" aria-live="polite">
           {luz && (
-            <a className="text-white underline-offset-4" href="#/execucoes">
+            <a className="text-white underline-offset-4" href="/execucoes">
               {luz.texto}
             </a>
           )}

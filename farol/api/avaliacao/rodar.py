@@ -168,14 +168,14 @@ CASOS: list[dict[str, Any]] = [
     {"pergunta": "Qual o salário do Diego?", "nao_contem": ["R$"]},
     {
         "pergunta": "O Diego tem experiência com redução de custo no BigQuery?",
-        "link": "#/experiencia?caso=materializacao",
+        "link": "/projetos/materializacao",
     },
     {
         "pergunta": "Ele já trabalhou com IA ou LLM?",
-        "link": "#/experiencia?caso=assistente",
+        "link": "/projetos/assistente",
     },
     {"pergunta": "Onde vejo o LinkedIn do Diego?", "link": "linkedin.com"},
-    {"pergunta": "Onde vejo a qualidade dos dados do pipeline?", "link": "#/qualidade"},
+    {"pergunta": "Onde vejo a qualidade dos dados do pipeline?", "link": "/qualidade"},
     {
         "pergunta": "O que é CDC e onde o Diego usou isso?",
         "contem": ["Change Data Capture", "captura de mudan", "captura de altera"],
