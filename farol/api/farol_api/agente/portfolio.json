@@ -10,69 +10,36 @@
   {
    "cargo": "Engenheiro de Dados",
    "periodo": "jan/2025 – hoje",
+   "resumo": "Cuido do caminho inteiro do dado: ingestão a partir de MySQL, SQL Server, PostgreSQL e APIs, modelagem no BigQuery, validação e entrega em painéis. São dados de vários clientes enterprise, com fontes de até 100 milhões de linhas.",
    "itens": [
     {
-     "ganho": "custo",
-     "texto": "Reduzi o custo de uma view de relatório de 79,86 GB para 0,207 GB por consulta, materializando a regra numa tabela gold com carga diária.",
+     "habilidade": "Modelagem e custo",
+     "texto": "Escolho o desenho pelo custo medido. Uma view de relatório caiu de 79,86 GB para 0,207 GB por consulta depois que levei a regra para uma tabela gold.",
      "caso": "materializacao"
     },
     {
-     "ganho": "custo",
-     "texto": "Modelei camadas silver sobre CDC com cerca de 100 milhões de linhas, particionadas e clusterizadas: ~1,4 TB lidos por mês, contra 60 a 90 TB da alternativa em view.",
-     "caso": "cdc-silver"
-    },
-    {
-     "ganho": "custo",
-     "texto": "Unifiquei o relatório de duas marcas numa base só e cortei a leitura de 76,35 para 29,17 GiB por execução, com o mesmo resultado.",
-     "caso": "relatorio-unificado"
-    },
-    {
-     "ganho": "velocidade",
-     "texto": "Levei um painel de status de carga diária para carga a cada 10 minutos, com prazo por etapa em dias úteis, dentro da plataforma do cliente.",
-     "caso": "painel-status"
-    },
-    {
-     "ganho": "qualidade",
-     "texto": "Migrei relatórios legados de SQL Server e Tableau para BigQuery e Looker Studio com reconciliação linha a linha: 0 processo faltando e 99,97% das linhas idênticas.",
+     "habilidade": "Migração e qualidade",
+     "texto": "Criei o método de validação usado para levar relatórios de SQL Server, MySQL e Tableau para o BigQuery: 0 processo faltando e 99,97% das linhas idênticas ao legado.",
      "caso": "migracao"
     },
     {
-     "ganho": "qualidade",
-     "texto": "Acabei com a perda silenciosa de aprovações na ingestão de um DAM multi-cliente: 146.536 arquivos iguais à origem e aprovações novas visíveis em até uma hora.",
+     "habilidade": "Investigação de falhas",
+     "texto": "Encontro perda de dados que não gera erro. Auditei 29 clientes de um DAM e redesenhei a carga: aprovações novas passaram a aparecer em até uma hora.",
      "caso": "dam"
     },
     {
-     "ganho": "qualidade",
-     "texto": "Recuperei 1.546 de 1.547 processos que sumiam de um relatório por causa de um JOIN quebrado.",
-     "caso": "join"
-    },
-    {
-     "ganho": "qualidade",
-     "texto": "Corrigi a perda de acentuação na ingestão pelo NiFi sem deixar o relatório sem dados: diferenças com o legado caíram de 319 para 39.",
-     "caso": "acentos"
-    },
-    {
-     "ganho": "velocidade",
-     "texto": "Coloquei em produção um assistente que responde perguntas sobre os dados em português: 6 domínios, 86 de 87 consultas corretas na suíte de avaliação.",
-     "caso": "assistente"
-    },
-    {
-     "ganho": "escala",
-     "texto": "Automatizei a ingestão de clientes novos no Apache NiFi a partir de YAML, com cargas conferidas contra a origem (935.345 linhas).",
+     "habilidade": "Automação",
+     "texto": "Transformo trabalho repetido em configuração. A ingestão de um cliente novo no Apache NiFi sai de um arquivo YAML, sem montar fluxos à mão.",
      "caso": "onboarding"
     },
     {
-     "ganho": "escala",
-     "texto": "Criei 247 papéis e 22.991 vínculos de acesso de uma vez, com prova antes da carga.",
-     "caso": "permissoes"
+     "habilidade": "IA em produção",
+     "texto": "Coloquei no ar um assistente que responde em português sobre 6 domínios de dados, com validação em código e 86 de 87 consultas corretas na avaliação.",
+     "caso": "assistente"
     },
     {
-     "ganho": "velocidade",
-     "texto": "Montei CI/CD para views do BigQuery no GitLab CI, com dry-run, checagem de schema e rollback automático, em menos de 1 minuto por job.",
-     "caso": "ci-views"
-    },
-    {
-     "texto": "Governança e catálogo de dados com OpenMetadata; camadas analíticas em Looker/LookML e Tableau."
+     "habilidade": "Governança",
+     "texto": "Catálogo de dados com OpenMetadata e camadas analíticas em Looker/LookML e Tableau."
     }
    ],
    "ferramentas": "Python · SQL · Apache NiFi · BigQuery · Datastream (CDC) · MySQL · SQL Server · PostgreSQL · Dataflow · Pub/Sub · Cloud Functions · OpenMetadata · Looker · GitLab CI · Docker"
@@ -80,14 +47,16 @@
   {
    "cargo": "Analista de Service Desk",
    "periodo": "2022 – dez/2024",
+   "resumo": "Suporte às áreas pelo Jira Service Management. Foi onde comecei a trabalhar com dados.",
    "itens": [
     {
-     "ganho": "velocidade",
-     "texto": "Pipeline diário de inventário, da API do GLPI ao painel no Looker Studio, que acabou com a extração manual.",
+     "habilidade": "Primeiro pipeline",
+     "texto": "Levei o inventário de computadores da API do GLPI ao painel no Looker Studio, todo dia, e acabei com a extração manual.",
      "caso": "glpi"
     },
     {
-     "texto": "Automação de processos internos e suporte às áreas pelo Jira Service Management."
+     "habilidade": "Automação",
+     "texto": "Automatizei processos internos."
     }
    ]
   }
@@ -100,6 +69,7 @@
   {
    "id": "materializacao",
    "titulo": "Uma view de 80 GB por consulta virou uma tabela de 0,2 GB",
+   "decisao": "Medi o custo de cada tabela de origem antes de mudar qualquer coisa. O painel faria várias consultas por página, então calcular a regra uma vez por dia saía muito mais barato do que a cada leitura.",
    "problema": "A view nova de um relatório lia direto as tabelas brutas de CDC do sistema de processos. Cada consulta custava cerca de 80 GB, umas 380 vezes a versão legada, e o painel de BI faria várias consultas por página aberta.",
    "feito": [
     "Medi quantos bytes cada tabela de origem custava por consulta antes de mudar o desenho.",
@@ -122,6 +92,7 @@
   {
    "id": "cdc-silver",
    "titulo": "Camada silver sobre CDC com 100 milhões de linhas, escolhida pelo custo medido",
+   "decisao": "Comparei o custo mensal dos dois desenhos possíveis, view e tabela, e fiquei com a tabela particionada. Também tirei da carga os 40% de linhas que nenhum relatório usa.",
    "problema": "As fontes de variáveis de um sistema de processos somavam cerca de 100 milhões de linhas e 40 GB, vindas de CDC e clusterizadas só pelo id. Toda leitura varria as tabelas inteiras.",
    "feito": [
     "Três tabelas silver particionadas por data e clusterizadas pelo id do processo, com chaves declaradas.",
@@ -144,6 +115,7 @@
   {
    "id": "relatorio-unificado",
    "titulo": "Um relatório para duas marcas, lendo 2,6 vezes menos",
+   "decisao": "A camada organizada tinha uma coluna com defeito. Em vez de voltar ao dado bruto e pagar a varredura inteira, usei uma chave que o defeito não alcança.",
    "problema": "Duas marcas precisavam do mesmo relatório de atividades, e a primeira versão da carga lia direto tabelas brutas sem partição: 76,35 GiB por execução.",
    "feito": [
     "Troquei a fonte por uma tabela silver particionada por data e clusterizada pelo id do processo.",
@@ -166,6 +138,7 @@
   {
    "id": "painel-status",
    "titulo": "Painel de status que saiu de uma vez por dia para cada 10 minutos",
+   "decisao": "Tratei etapas, prazos e rótulos como configuração, para o mesmo painel servir a outros clientes. Quando a carga frequente bateu na cota de partições, abri mão da partição e mantive o cluster.",
    "problema": "O acompanhamento de projetos de um cliente dependia de uma carga por dia, então o painel mostrava a situação da véspera.",
    "feito": [
     "Painel de etapas com prazo em dias úteis para cada uma, do projeto até a atividade, aberto dentro da plataforma do cliente.",
@@ -188,6 +161,7 @@
   {
    "id": "migracao",
    "titulo": "Migração de relatórios legados para o BigQuery, provando que nada mudou",
+   "decisao": "Total batendo não prova que um relatório está certo. Por isso criei um método que compara chave por chave e linha por linha, nos dois sentidos.",
    "problema": "Relatórios de clientes enterprise viviam em procedures de SQL Server e MySQL e no Tableau, e precisavam ir para o BigQuery e o Looker Studio sem mudar nenhum resultado.",
    "feito": [
     "Reescrevi as procedures como views e tabelas nas camadas silver e gold do BigQuery.",
@@ -211,7 +185,8 @@
   },
   {
    "id": "dam",
-   "titulo": "Fim da perda silenciosa de dados na ingestão de um DAM multi-cliente",
+   "titulo": "Aprovações sumiam sem dar erro, e eu redesenhei a carga",
+   "decisao": "Nenhum erro aparecia, então auditei 29 clientes contra a origem. Em vez de remendar o filtro, medi o custo de ler direto do banco e troquei o desenho da carga.",
    "problema": "A carga incremental de um sistema de gestão de arquivos (DAM) perdia aprovações: o campo de data usado no filtro não mudava quando um arquivo era aprovado.",
    "feito": [
     "Auditei 29 clientes comparando origem e destino por contagem e por assinatura MD5 dos identificadores, em cerca de 15 minutos e menos de 0,1 GB lido por cliente.",
@@ -233,6 +208,7 @@
   {
    "id": "join",
    "titulo": "Relatório que mostrava 3% dos processos, corrigido com uma linha",
+   "decisao": "Contei as linhas em cada etapa, da origem ao relatório, até achar onde elas sumiam. A correção foi uma regra a mais.",
    "problema": "Um relatório mostrava 57 processos quando a origem tinha mais de 1.400. Ninguém sabia desde quando: pelo menos desde 2024.",
    "feito": [
     "Montei o funil da origem até o relatório, etapa por etapa, para achar onde as linhas sumiam.",
@@ -248,6 +224,7 @@
   {
    "id": "acentos",
    "titulo": "Acentos perdidos na ingestão, corrigidos sem tirar o relatório do ar",
+   "decisao": "Recarregar a tabela deixaria os relatórios cerca de 3 horas sem dado. Preferi carregar ao lado e trocar só o texto corrigido.",
    "problema": "Um passo de conversão na ingestão pelo NiFi guardava só caracteres ASCII: todo texto com acento perdia letras.",
    "feito": [
     "Testei a correção em modo só leitura antes de aplicar: 63 registros mudavam, todos só pela volta do acento.",
@@ -266,6 +243,7 @@
   {
    "id": "assistente",
    "titulo": "Assistente de dados em linguagem natural, em produção",
+   "decisao": "A IA entende a pergunta e escreve a consulta, mas nunca é a fonte do número. Validação, permissões e limite de custo ficam no código, e uma suíte de testes mede o acerto.",
    "problema": "Responder em português a perguntas sobre os dados da empresa, consultando o Data Warehouse, sem que o modelo de IA invente números.",
    "feito": [
     "Assistente text-to-SQL em FastAPI e Docker com provedor de LLM trocável, hoje com 6 domínios de dados em produção.",
@@ -286,6 +264,7 @@
   {
    "id": "onboarding",
    "titulo": "Ingestão de um cliente novo configurada em YAML, sem montar fluxos à mão",
+   "decisao": "A mesma ingestão se repetia de cliente em cliente, então transformei cada cliente em configuração: um arquivo YAML, com simulação antes de criar qualquer fluxo.",
    "problema": "Cada cliente tem o seu sistema de processos (BPM) sobre MySQL, e as extrações desse banco para o BigQuery precisavam ser replicadas cliente a cliente.",
    "feito": [
     "Script em Python que clona a topologia de ingestão de um cliente de referência pela REST API do Apache NiFi, a partir de um YAML por cliente, com simulação (dry-run) por padrão.",
@@ -304,6 +283,7 @@
   {
    "id": "permissoes",
    "titulo": "Permissões em massa num sistema de processos, com prova antes da carga",
+   "decisao": "Um erro aqui dá acesso a quem não deveria ter. Por isso testei em um modelo, medi o que seria carregado e incluí uma trava que desfaz a carga se algo não bater.",
    "problema": "Criar papéis e vínculos de acesso para um cliente inteiro direto no banco operacional, sem errar.",
    "feito": [
     "Mapeei o modelo de papéis e grupos e escrevi um gerador de SQL.",
@@ -320,6 +300,7 @@
   {
    "id": "ci-views",
    "titulo": "CI/CD para views no BigQuery",
+   "decisao": "Uma mudança em view pode quebrar o que depende dela. Coloquei as conferências antes da publicação e a restauração automática depois, sem guardar chave de acesso.",
    "problema": "Publicar mudanças em views do BigQuery sem quebrar o schema nem aumentar o custo das consultas.",
    "feito": [
     "Pipeline no GitLab CI com Workload Identity Federation, sem chave de serviço guardada.",
@@ -341,6 +322,7 @@
    "id": "glpi",
    "fase": "Service Desk, onde comecei com dados",
    "titulo": "Inventário de computadores da API do GLPI ao painel, todo dia",
+   "decisao": "Montei para rodar sozinho todo dia: reaproveita a sessão, guarda em cache o que se repete e tenta de novo quando o servidor falha.",
    "problema": "Os dados de inventário dos computadores ficavam no GLPI e precisavam chegar consolidados a uma planilha para os relatórios gerenciais.",
    "feito": [
     "Script em Google Apps Script que se autentica na API REST do GLPI e reaproveita a sessão por até 23 horas.",

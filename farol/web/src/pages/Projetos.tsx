@@ -86,9 +86,18 @@ function Lista({ filtro }: { filtro: string | null }) {
           Pipeline aberto com Airflow, dbt e Terraform
         </span>
       </a>
-      <Linhas ids={[...PRINCIPAIS.filter(passa), ...(escolhido ? outros : [])]} filtro={filtro} />
+      {escolhido ? (
+        <Linhas ids={[...PRINCIPAIS.filter(passa), ...outros]} filtro={filtro} />
+      ) : (
+        DESTAQUES.map((d) => (
+          <section key={d.habilidade} className="mt-10">
+            <h2 className="mb-1 text-base font-medium text-primary">{d.habilidade}</h2>
+            <Linhas ids={d.itens.map((i) => i.caso)} filtro={filtro} />
+          </section>
+        ))
+      )}
       {!escolhido && (
-        <details className="mt-2">
+        <details className="mt-8">
           <summary className="-mx-4 cursor-pointer rounded-lg px-4 py-4 text-base font-medium text-primary hover:underline">
             Outros {outros.length} projetos
           </summary>
@@ -112,6 +121,7 @@ function DetalheCaso({ caso, filtro }: { caso: Caso; filtro: string | null }) {
       <h1 className="max-w-[26ch] text-2xl leading-[1.15] font-semibold tracking-tight text-balance md:text-4xl">
         {caso.titulo}
       </h1>
+      <p className="mt-5 max-w-[60ch] text-lg leading-relaxed md:text-xl">{caso.decisao}</p>
       {/* O número ocupa a largura da página; textos mais longos diminuem para caber em uma linha. */}
       <p
         className="mt-8 -ml-[0.04em] leading-[0.95] font-semibold tracking-[-0.045em] whitespace-nowrap text-primary"
@@ -182,10 +192,11 @@ function Trajetoria() {
         <section key={c.cargo} className="mt-9">
           <h2 className="text-xl font-semibold tracking-tight">{c.cargo}</h2>
           <p className="text-muted-foreground">{c.periodo}</p>
+          <p className="mt-3">{c.resumo}</p>
           <ul className="mt-3 flex list-disc flex-col gap-2 pl-5">
             {c.itens.map((i) => (
               <li key={i.texto}>
-                {i.texto}
+                <strong className="font-semibold">{i.habilidade}.</strong> {i.texto}
                 {i.caso && (
                   <>
                     {" "}

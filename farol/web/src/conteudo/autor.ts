@@ -21,6 +21,8 @@ export const REPOSITORIO = "https://github.com/Hollx/indicadores-br";
 export type Caso = {
   id: string;
   titulo: string;
+  /** A decisão por trás do trabalho, em primeira pessoa: abre a página do projeto. */
+  decisao: string;
   problema: string;
   feito: string[];
   resultado: string;
@@ -31,19 +33,19 @@ export type Caso = {
   fase?: string;
 };
 
-/** Tipo de ganho que um resultado mostra; vira um selo ao lado do item. */
-export type Ganho = "custo" | "velocidade" | "qualidade" | "escala";
-
 export type ItemResultado = {
+  /** O que o item mostra que o autor sabe fazer. */
+  habilidade: string;
   texto: string;
   /** Caso em detalhe que comprova o item. */
   caso?: string;
-  ganho?: Ganho;
 };
 
 export type Cargo = {
   cargo: string;
   periodo: string;
+  /** Responsabilidade e escala, antes dos itens. */
+  resumo: string;
   itens: ItemResultado[];
   ferramentas?: string;
 };
@@ -52,80 +54,42 @@ export const CARGOS: Cargo[] = [
   {
     cargo: "Engenheiro de Dados",
     periodo: "jan/2025 – hoje",
+    resumo:
+      "Cuido do caminho inteiro do dado: ingestão a partir de MySQL, SQL Server, PostgreSQL e APIs, modelagem no BigQuery, validação e entrega em painéis. São dados de vários clientes enterprise, com fontes de até 100 milhões de linhas.",
     itens: [
       {
-        ganho: "custo",
+        habilidade: "Modelagem e custo",
         texto:
-          "Reduzi o custo de uma view de relatório de 79,86 GB para 0,207 GB por consulta, materializando a regra numa tabela gold com carga diária.",
+          "Escolho o desenho pelo custo medido. Uma view de relatório caiu de 79,86 GB para 0,207 GB por consulta depois que levei a regra para uma tabela gold.",
         caso: "materializacao",
       },
       {
-        ganho: "custo",
+        habilidade: "Migração e qualidade",
         texto:
-          "Modelei camadas silver sobre CDC com cerca de 100 milhões de linhas, particionadas e clusterizadas: ~1,4 TB lidos por mês, contra 60 a 90 TB da alternativa em view.",
-        caso: "cdc-silver",
-      },
-      {
-        ganho: "custo",
-        texto:
-          "Unifiquei o relatório de duas marcas numa base só e cortei a leitura de 76,35 para 29,17 GiB por execução, com o mesmo resultado.",
-        caso: "relatorio-unificado",
-      },
-      {
-        ganho: "velocidade",
-        texto:
-          "Levei um painel de status de carga diária para carga a cada 10 minutos, com prazo por etapa em dias úteis, dentro da plataforma do cliente.",
-        caso: "painel-status",
-      },
-      {
-        ganho: "qualidade",
-        texto:
-          "Migrei relatórios legados de SQL Server e Tableau para BigQuery e Looker Studio com reconciliação linha a linha: 0 processo faltando e 99,97% das linhas idênticas.",
+          "Criei o método de validação usado para levar relatórios de SQL Server, MySQL e Tableau para o BigQuery: 0 processo faltando e 99,97% das linhas idênticas ao legado.",
         caso: "migracao",
       },
       {
-        ganho: "qualidade",
+        habilidade: "Investigação de falhas",
         texto:
-          "Acabei com a perda silenciosa de aprovações na ingestão de um DAM multi-cliente: 146.536 arquivos iguais à origem e aprovações novas visíveis em até uma hora.",
+          "Encontro perda de dados que não gera erro. Auditei 29 clientes de um DAM e redesenhei a carga: aprovações novas passaram a aparecer em até uma hora.",
         caso: "dam",
       },
       {
-        ganho: "qualidade",
-        texto: "Recuperei 1.546 de 1.547 processos que sumiam de um relatório por causa de um JOIN quebrado.",
-        caso: "join",
-      },
-      {
-        ganho: "qualidade",
+        habilidade: "Automação",
         texto:
-          "Corrigi a perda de acentuação na ingestão pelo NiFi sem deixar o relatório sem dados: diferenças com o legado caíram de 319 para 39.",
-        caso: "acentos",
-      },
-      {
-        ganho: "velocidade",
-        texto:
-          "Coloquei em produção um assistente que responde perguntas sobre os dados em português: 6 domínios, 86 de 87 consultas corretas na suíte de avaliação.",
-        caso: "assistente",
-      },
-      {
-        ganho: "escala",
-        texto:
-          "Automatizei a ingestão de clientes novos no Apache NiFi a partir de YAML, com cargas conferidas contra a origem (935.345 linhas).",
+          "Transformo trabalho repetido em configuração. A ingestão de um cliente novo no Apache NiFi sai de um arquivo YAML, sem montar fluxos à mão.",
         caso: "onboarding",
       },
       {
-        ganho: "escala",
-        texto: "Criei 247 papéis e 22.991 vínculos de acesso de uma vez, com prova antes da carga.",
-        caso: "permissoes",
+        habilidade: "IA em produção",
+        texto:
+          "Coloquei no ar um assistente que responde em português sobre 6 domínios de dados, com validação em código e 86 de 87 consultas corretas na avaliação.",
+        caso: "assistente",
       },
       {
-        ganho: "velocidade",
-        texto:
-          "Montei CI/CD para views do BigQuery no GitLab CI, com dry-run, checagem de schema e rollback automático, em menos de 1 minuto por job.",
-        caso: "ci-views",
-      },
-      {
-        texto:
-          "Governança e catálogo de dados com OpenMetadata; camadas analíticas em Looker/LookML e Tableau.",
+        habilidade: "Governança",
+        texto: "Catálogo de dados com OpenMetadata e camadas analíticas em Looker/LookML e Tableau.",
       },
     ],
     ferramentas:
@@ -134,16 +98,15 @@ export const CARGOS: Cargo[] = [
   {
     cargo: "Analista de Service Desk",
     periodo: "2022 – dez/2024",
+    resumo: "Suporte às áreas pelo Jira Service Management. Foi onde comecei a trabalhar com dados.",
     itens: [
       {
-        ganho: "velocidade",
+        habilidade: "Primeiro pipeline",
         texto:
-          "Pipeline diário de inventário, da API do GLPI ao painel no Looker Studio, que acabou com a extração manual.",
+          "Levei o inventário de computadores da API do GLPI ao painel no Looker Studio, todo dia, e acabei com a extração manual.",
         caso: "glpi",
       },
-      {
-        texto: "Automação de processos internos e suporte às áreas pelo Jira Service Management.",
-      },
+      { habilidade: "Automação", texto: "Automatizei processos internos." },
     ],
   },
 ];
@@ -157,6 +120,8 @@ export const CASOS: Caso[] = [
   {
     id: "materializacao",
     titulo: "Uma view de 80 GB por consulta virou uma tabela de 0,2 GB",
+    decisao:
+      "Medi o custo de cada tabela de origem antes de mudar qualquer coisa. O painel faria várias consultas por página, então calcular a regra uma vez por dia saía muito mais barato do que a cada leitura.",
     problema:
       "A view nova de um relatório lia direto as tabelas brutas de CDC do sistema de processos. Cada consulta custava cerca de 80 GB, umas 380 vezes a versão legada, e o painel de BI faria várias consultas por página aberta.",
     feito: [
@@ -172,6 +137,8 @@ export const CASOS: Caso[] = [
   {
     id: "cdc-silver",
     titulo: "Camada silver sobre CDC com 100 milhões de linhas, escolhida pelo custo medido",
+    decisao:
+      "Comparei o custo mensal dos dois desenhos possíveis, view e tabela, e fiquei com a tabela particionada. Também tirei da carga os 40% de linhas que nenhum relatório usa.",
     problema:
       "As fontes de variáveis de um sistema de processos somavam cerca de 100 milhões de linhas e 40 GB, vindas de CDC e clusterizadas só pelo id. Toda leitura varria as tabelas inteiras.",
     feito: [
@@ -187,6 +154,8 @@ export const CASOS: Caso[] = [
   {
     id: "relatorio-unificado",
     titulo: "Um relatório para duas marcas, lendo 2,6 vezes menos",
+    decisao:
+      "A camada organizada tinha uma coluna com defeito. Em vez de voltar ao dado bruto e pagar a varredura inteira, usei uma chave que o defeito não alcança.",
     problema:
       "Duas marcas precisavam do mesmo relatório de atividades, e a primeira versão da carga lia direto tabelas brutas sem partição: 76,35 GiB por execução.",
     feito: [
@@ -202,6 +171,8 @@ export const CASOS: Caso[] = [
   {
     id: "painel-status",
     titulo: "Painel de status que saiu de uma vez por dia para cada 10 minutos",
+    decisao:
+      "Tratei etapas, prazos e rótulos como configuração, para o mesmo painel servir a outros clientes. Quando a carga frequente bateu na cota de partições, abri mão da partição e mantive o cluster.",
     problema:
       "O acompanhamento de projetos de um cliente dependia de uma carga por dia, então o painel mostrava a situação da véspera.",
     feito: [
@@ -217,6 +188,8 @@ export const CASOS: Caso[] = [
   {
     id: "migracao",
     titulo: "Migração de relatórios legados para o BigQuery, provando que nada mudou",
+    decisao:
+      "Total batendo não prova que um relatório está certo. Por isso criei um método que compara chave por chave e linha por linha, nos dois sentidos.",
     problema:
       "Relatórios de clientes enterprise viviam em procedures de SQL Server e MySQL e no Tableau, e precisavam ir para o BigQuery e o Looker Studio sem mudar nenhum resultado.",
     feito: [
@@ -232,7 +205,9 @@ export const CASOS: Caso[] = [
   },
   {
     id: "dam",
-    titulo: "Fim da perda silenciosa de dados na ingestão de um DAM multi-cliente",
+    titulo: "Aprovações sumiam sem dar erro, e eu redesenhei a carga",
+    decisao:
+      "Nenhum erro aparecia, então auditei 29 clientes contra a origem. Em vez de remendar o filtro, medi o custo de ler direto do banco e troquei o desenho da carga.",
     problema:
       "A carga incremental de um sistema de gestão de arquivos (DAM) perdia aprovações: o campo de data usado no filtro não mudava quando um arquivo era aprovado.",
     feito: [
@@ -248,6 +223,8 @@ export const CASOS: Caso[] = [
   {
     id: "join",
     titulo: "Relatório que mostrava 3% dos processos, corrigido com uma linha",
+    decisao:
+      "Contei as linhas em cada etapa, da origem ao relatório, até achar onde elas sumiam. A correção foi uma regra a mais.",
     problema:
       "Um relatório mostrava 57 processos quando a origem tinha mais de 1.400. Ninguém sabia desde quando: pelo menos desde 2024.",
     feito: [
@@ -262,6 +239,8 @@ export const CASOS: Caso[] = [
   {
     id: "acentos",
     titulo: "Acentos perdidos na ingestão, corrigidos sem tirar o relatório do ar",
+    decisao:
+      "Recarregar a tabela deixaria os relatórios cerca de 3 horas sem dado. Preferi carregar ao lado e trocar só o texto corrigido.",
     problema:
       "Um passo de conversão na ingestão pelo NiFi guardava só caracteres ASCII: todo texto com acento perdia letras.",
     feito: [
@@ -276,6 +255,8 @@ export const CASOS: Caso[] = [
   {
     id: "assistente",
     titulo: "Assistente de dados em linguagem natural, em produção",
+    decisao:
+      "A IA entende a pergunta e escreve a consulta, mas nunca é a fonte do número. Validação, permissões e limite de custo ficam no código, e uma suíte de testes mede o acerto.",
     problema:
       "Responder em português a perguntas sobre os dados da empresa, consultando o Data Warehouse, sem que o modelo de IA invente números.",
     feito: [
@@ -292,6 +273,8 @@ export const CASOS: Caso[] = [
   {
     id: "onboarding",
     titulo: "Ingestão de um cliente novo configurada em YAML, sem montar fluxos à mão",
+    decisao:
+      "A mesma ingestão se repetia de cliente em cliente, então transformei cada cliente em configuração: um arquivo YAML, com simulação antes de criar qualquer fluxo.",
     problema:
       "Cada cliente tem o seu sistema de processos (BPM) sobre MySQL, e as extrações desse banco para o BigQuery precisavam ser replicadas cliente a cliente.",
     feito: [
@@ -305,6 +288,8 @@ export const CASOS: Caso[] = [
   {
     id: "permissoes",
     titulo: "Permissões em massa num sistema de processos, com prova antes da carga",
+    decisao:
+      "Um erro aqui dá acesso a quem não deveria ter. Por isso testei em um modelo, medi o que seria carregado e incluí uma trava que desfaz a carga se algo não bater.",
     problema:
       "Criar papéis e vínculos de acesso para um cliente inteiro direto no banco operacional, sem errar.",
     feito: [
@@ -319,6 +304,8 @@ export const CASOS: Caso[] = [
   {
     id: "ci-views",
     titulo: "CI/CD para views no BigQuery",
+    decisao:
+      "Uma mudança em view pode quebrar o que depende dela. Coloquei as conferências antes da publicação e a restauração automática depois, sem guardar chave de acesso.",
     problema:
       "Publicar mudanças em views do BigQuery sem quebrar o schema nem aumentar o custo das consultas.",
     feito: [
@@ -338,6 +325,8 @@ export const CASOS: Caso[] = [
     id: "glpi",
     fase: "Service Desk, onde comecei com dados",
     titulo: "Inventário de computadores da API do GLPI ao painel, todo dia",
+    decisao:
+      "Montei para rodar sozinho todo dia: reaproveita a sessão, guarda em cache o que se repete e tenta de novo quando o servidor falha.",
     problema:
       "Os dados de inventário dos computadores ficavam no GLPI e precisavam chegar consolidados a uma planilha para os relatórios gerenciais.",
     feito: [
@@ -366,23 +355,19 @@ export type Destaque = {
   titulo: string;
   numero: string;
   unidade: string;
-  /** O ganho em uma frase, para a página inicial. */
-  ganho: string;
   medida: Medida;
 };
 
-/** Os casos em primeiro plano; o resto aparece em "Outros projetos". Os números vêm de CASOS. */
-export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[] = [
+/** Os casos em primeiro plano, por habilidade; o resto aparece em "Outros projetos". Os números vêm de CASOS. */
+export const DESTAQUES: { habilidade: string; itens: Destaque[] }[] = [
   {
-    capitulo: "Custo reduzido",
-    intro: "Medido em bytes lidos, com o resultado conferido contra a origem ou o legado.",
+    habilidade: "Modelar pensando em custo",
     itens: [
       {
         caso: "materializacao",
         titulo: "Relatório que lê 380 vezes menos",
         numero: "0,2 GB",
         unidade: "por consulta, contra 79,9 GB antes",
-        ganho: "Cerca de 380 vezes menos leitura, com 99,97% das linhas idênticas ao relatório legado.",
         medida: {
           tipo: "barras",
           de: 79.86,
@@ -396,7 +381,6 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
         titulo: "Camada silver de CDC pelo menor custo",
         numero: "1,4 TB",
         unidade: "por mês, contra 60 TB ou mais da alternativa",
-        ganho: "100 milhões de linhas de CDC organizadas pelo desenho mais barato, não pelo mais óbvio.",
         medida: {
           tipo: "barras",
           de: 60,
@@ -405,32 +389,75 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
           rotuloPara: "Como tabela silver: 1,4 TB por mês",
         },
       },
+    ],
+  },
+  {
+    habilidade: "Migrar e garantir a qualidade",
+    itens: [
       {
-        caso: "relatorio-unificado",
-        titulo: "Um relatório para duas marcas",
-        numero: "29 GiB",
-        unidade: "por execução, contra 76 GiB antes",
-        ganho: "A mesma informação lida de uma camada organizada, em vez das tabelas brutas.",
+        caso: "migracao",
+        titulo: "Migração provada linha a linha",
+        numero: "99,97%",
+        unidade: "das linhas idênticas ao legado, nenhum processo faltando",
         medida: {
-          tipo: "barras",
-          de: 76.35,
-          para: 29.17,
-          rotuloDe: "Antes: 76,35 GiB",
-          rotuloPara: "Depois: 29,17 GiB",
+          tipo: "etapas",
+          etapas: ["Chave por chave", "Linha por linha", "Nos dois sentidos"],
+          legenda: "O método de comparação com o legado",
+        },
+      },
+      {
+        caso: "dam",
+        titulo: "Perda silenciosa de dados, achada e corrigida",
+        numero: "Até 1 hora",
+        unidade: "para uma aprovação nova aparecer",
+        medida: {
+          tipo: "etapas",
+          etapas: [
+            "29 clientes auditados",
+            "Custo da origem medido",
+            "Carga redesenhada",
+            "Arquivos conferidos",
+          ],
+          legenda: "Da suspeita à correção",
         },
       },
     ],
   },
   {
-    capitulo: "Ideias que viraram ferramenta",
-    intro: "Tecnologia nova onde ela resolvia um problema do dia a dia.",
+    habilidade: "Automatizar a plataforma",
+    itens: [
+      {
+        caso: "onboarding",
+        titulo: "Ingestão de cliente novo por configuração",
+        numero: "1 YAML",
+        unidade: "por cliente novo, sem montar fluxos à mão",
+        medida: {
+          tipo: "etapas",
+          etapas: ["YAML do cliente", "Simulação", "Fluxos criados", "Carga conferida"],
+          legenda: "O caminho de um cliente novo",
+        },
+      },
+      {
+        caso: "ci-views",
+        titulo: "CI/CD para views com três travas",
+        numero: "Menos de 1 min",
+        unidade: "por job, nos testes da pipeline",
+        medida: {
+          tipo: "etapas",
+          etapas: ["Só SELECT", "Dry-run", "Schema igual", "Publicação"],
+          legenda: "O caminho de uma mudança",
+        },
+      },
+    ],
+  },
+  {
+    habilidade: "Criar produtos de dados e IA",
     itens: [
       {
         caso: "assistente",
         titulo: "Perguntas em português viram SQL",
         numero: "86 de 87",
         unidade: "consultas corretas na avaliação",
-        ganho: "Perguntas em português viram SQL validado, e o número sai do banco, nunca da IA.",
         medida: {
           tipo: "acertos",
           certos: 86,
@@ -443,36 +470,11 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
         titulo: "Painel de status quase ao vivo",
         numero: "10 min",
         unidade: "entre uma carga e outra, contra uma vez por dia",
-        ganho: "O cliente vê a situação de cada etapa, com prazo em dias úteis, sem sair da plataforma dele.",
         medida: {
           tipo: "acertos",
           certos: 98,
           total: 98,
           legenda: "Cada marca é uma carga seguida que deu certo depois do ajuste",
-        },
-      },
-      {
-        caso: "onboarding",
-        titulo: "Cliente novo por um arquivo YAML",
-        numero: "935.345",
-        unidade: "linhas carregadas e conferidas com a origem",
-        ganho: "Um cliente novo entra por um arquivo YAML, sem montar fluxos à mão.",
-        medida: {
-          tipo: "etapas",
-          etapas: ["YAML do cliente", "Simulação", "Fluxos criados", "Carga conferida"],
-          legenda: "O caminho de um cliente novo",
-        },
-      },
-      {
-        caso: "ci-views",
-        titulo: "Views publicadas com três travas",
-        numero: "Menos de 1 min",
-        unidade: "por job para validar e publicar",
-        ganho: "Nenhuma view vai para produção sem passar por três travas, e o erro volta atrás sozinho.",
-        medida: {
-          tipo: "etapas",
-          etapas: ["Só SELECT", "Dry-run", "Schema igual", "Publicação"],
-          legenda: "O caminho de uma mudança",
         },
       },
     ],
@@ -481,8 +483,7 @@ export const DESTAQUES: { capitulo: string; intro: string; itens: Destaque[] }[]
 
 /** Número curto dos casos que não estão em DESTAQUES. */
 export const NUMEROS_OUTROS: Record<string, { numero: string; unidade: string }> = {
-  migracao: { numero: "99,97%", unidade: "das linhas idênticas ao legado" },
-  dam: { numero: "146.536", unidade: "arquivos iguais à origem, nenhum faltando" },
+  "relatorio-unificado": { numero: "29 GiB", unidade: "por execução, contra 76 GiB antes, para duas marcas" },
   join: { numero: "1.546 de 1.547", unidade: "processos de volta ao relatório" },
   acentos: { numero: "22.940", unidade: "textos corrigidos sem tirar o relatório do ar" },
   permissoes: { numero: "22.991", unidade: "vínculos de acesso criados com prova antes" },
